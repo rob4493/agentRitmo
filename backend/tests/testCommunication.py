@@ -66,9 +66,20 @@ def testOrdinaryLanguageDoesNotInterrupt():
 def testSourceCategoriesAndOrigins():
     original = "The authentication bug is resolved. CSV timeouts remain unresolved. We may miss the date. Venue B lacks step-free access. We will deliver on November 20, 2026. Please review the report. Notifications improved."
     result = extractFacts(original)
-    categories = {category for fact in result.facts for category in fact.categories}
-    assert {"resolvedIssue","unresolvedIssue","technicalFact","uncertainty","risk","accessibility","importantLimitation","commitment","date","requestedAction","accomplishment"}.issubset(categories)
-    assert all(fact.sourcePassage in original and fact.origin == "explicitSource" for fact in result.facts)
+    expected={
+        "The authentication bug is resolved.":{"resolvedIssue","technicalFact"},
+        "CSV timeouts remain unresolved.":{"unresolvedIssue"},
+        "We may miss the date.":{"uncertainty","risk"},
+        "Venue B lacks step-free access.":{"accessibility","importantLimitation"},
+        "We will deliver on November 20, 2026.":{"commitment","date"},
+        "Please review the report.":{"requestedAction"},
+        "Notifications improved.":{"accomplishment"},
+    }
+    assert len(result.facts)==len(expected)
+    for passage,categories in expected.items():
+        matched=[fact for fact in result.facts if fact.sourcePassage==passage]
+        assert len(matched)==1 and categories.issubset(matched[0].categories)
+        assert matched[0].origin=="explicitSource"
     assert extractFacts("We need to circle back on the plan.").facts[0].origin == "unknown"
 
 def testChangedUncertaintyAndCausalAddition():
@@ -123,6 +134,7 @@ def testExplanationsUseRealObservableEvidence(monkeypatch):
     response = client.post("/api/improve", json={"originalDraft":"Please review the plan.\nThe budget may change.","audience":{"group":"Team","requiredDetails":"Keep budget uncertainty."}}).json()
     assert response["processingMilliseconds"]["preparation"] >= 0
     assert response["analysis"]["confirmedContext"][0]["evidenceSource"] == "audienceContext"
+    assert response["changeDetails"], "The test must exercise at least one actual change explanation"
     for change in response["changeDetails"]:
         assert change["sourceEvidence"] in "Please review the plan.\nThe budget may change."
         assert change["requiresHumanReview"] is True

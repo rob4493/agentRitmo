@@ -1,0 +1,42 @@
+import {communicationStyles,StyleGlyph} from './discoverScreen';
+import type {ReaderState,WritingStyle} from '../services/readerState';
+
+const characteristicLabels:Record<WritingStyle,Record<string,string>>={
+  Expressive:{enthusiasm:'energetic or enthusiastic wording',vision:'ideas, achievements or overall vision',motivation:'encouragement or motivational language'},
+  Amiable:{warmth:'warm, considerate language',teamwork:'relationships or collaboration',empathy:'consideration of effects on people'},
+  Driver:{directness:'direct, concise wording',actions:'specific requested actions or decisions',outcomes:'results or objectives'},
+  Analytical:{structure:'logical or step-by-step organization',evidence:'specific facts or supporting evidence',technicalDetail:'technical terminology with supporting detail'},
+};
+const writingFocus:Record<WritingStyle,string>={
+  Expressive:'Lead with the bigger picture and present your ideas with energy. Recognize achievements only when supported by your information.',
+  Amiable:'Use a warm, cooperative tone and acknowledge effects on people. Offer support or commitments only when they reflect what you intend to do.',
+  Driver:'Lead with the result or decision, then state the necessary detail and action clearly. Direct wording should preserve uncertainty and conditions, not increase factual certainty.',
+  Analytical:'Organize your reply logically, support claims with the facts you have, and explain relevant details step by step. Keep missing information and uncertainty explicit.',
+};
+interface ReaderProps {receivedEmail:string;disabled:boolean;analyzing:boolean;reader:ReaderState;onChange:(value:string)=>void;onAnalyze:()=>void}
+export function UnderstandScreen({receivedEmail,disabled,analyzing,reader,onChange,onAnalyze}:ReaderProps) {
+  const result=!reader.outdated?reader.result:null;
+  const guidance=communicationStyles.find(style=>style.name===result?.primaryStyle);
+  // Display only source-grounded, allowed pairings from the validated result, never arbitrary model prose.
+  const observations=(result?.observations||[]).filter(item=>item.excerpt&&receivedEmail.includes(item.excerpt)&&characteristicLabels[item.style]?.[item.characteristic]).slice(0,3);
+  return <section className="journeyScreen readerScreen" aria-labelledby="understandTitle">
+    <div className="workspaceIntro"><div><p className="eyebrow">STAGE 2 · UNDERSTAND</p><h1 id="understandTitle">Understand how your reader<br/><span>communicates.</span></h1><p>Paste an email you've received. Ritmo will examine its writing characteristics and help you consider how to respond.</p></div></div>
+    <div className="readerAnalysisGrid">
+      <section className="panel readerInput"><label htmlFor="receivedEmail">Paste the email you received</label><p id="readerPrivacy" className="fieldHint">Avoid including passwords, sensitive personal information, or confidential details you aren't authorized to share.</p><textarea id="receivedEmail" aria-describedby="readerPrivacy" disabled={disabled} maxLength={20000} value={receivedEmail} onChange={event=>onChange(event.target.value)} placeholder="Paste the message you'd like Ritmo to analyze..."/><div className="readerInputActions"><span>{receivedEmail.length.toLocaleString()} / 20,000</span><button className="button primaryButton" disabled={disabled||!receivedEmail.trim()} onClick={onAnalyze}>{analyzing?'Analyzing…':'Analyze Writing Style'}</button></div><p className="fieldHint">Analysis runs only when requested, through the configured local Ollama model. Email and results remain in application memory; no sending or history.</p></section>
+      <section className={`panel readerResults ${guidance?`style${guidance.name}`:''}`} aria-label="Writing-style analysis" aria-busy={analyzing}>
+        <div role="status" aria-live="polite">{analyzing&&<p>Examining the writing sample…</p>}{reader.error&&<p className="readerError">{reader.error}</p>}{reader.outdated&&<p className="readerWarning">Email changed. Previous analysis is outdated. Analyze again for a new suggestion, or continue without a style.</p>}</div>
+        <p className="eyebrow">Suggested Writing Style</p>
+        <h2 className={result?.primaryStyle?`readerStyle style${result.primaryStyle}`:''}>{result?.primaryStyle&&<StyleGlyph name={result.primaryStyle}/>} {result?result.primaryStyle||'Inconclusive':'No current analysis'}</h2>
+        <p>{result?.primaryStyle?'Based on characteristics observed in the email. This is a tentative suggestion, not a confirmed assessment.':result?'Ritmo could not make a clear style suggestion from this email. Continue without a style, or choose one in Compose.':'Analyze the email for a suggestion, or continue to Compose without one.'}</p>
+        {result&&<section className="readerLearning" aria-labelledby="readerNotice"><h3 id="readerNotice">What to notice in this message</h3>{observations.length?<ul className="readerObservations">{observations.map((item,index)=>{
+          const anchor=item.explanationEvidence&&item.excerpt.includes(item.explanationEvidence)?item.explanationEvidence:item.excerpt;
+          const quote=anchor.slice(0,180);
+          return <li key={index}><p>This passage suggests {characteristicLabels[item.style][item.characteristic]}, associated with {item.style} writing.</p><blockquote>{quote}{anchor.length>180&&<span aria-label="excerpt continues">…</span>}</blockquote></li>;
+        })}</ul>:<p>No verified observations are available to display.</p>}<p className="fieldHint">Quotations match the submitted message; their style interpretations remain tentative and may not capture the whole message.</p></section>}
+        {result&&<section className="readerLearning"><h3>Writing focus for your reply</h3><p>{result.primaryStyle?writingFocus[result.primaryStyle]:'Keep your reply clear and faithful to your information. No communication style is being applied; you can choose one in Compose.'}</p></section>}
+        {guidance&&<section className={`readerGuidance style${guidance.name}`} aria-label="Reader communication guidance"><h3>How to communicate with {guidance.name==='Driver'?'a':'an'} {guidance.name} reader</h3><ul>{guidance.characteristics.map(point=><li key={point}>{point}</li>)}</ul></section>}
+        <p className="fieldHint">These characteristics describe patterns of communication, not fixed personality types. A person may demonstrate characteristics of multiple styles depending on the situation.</p>
+      </section>
+    </div>
+  </section>;
+}
