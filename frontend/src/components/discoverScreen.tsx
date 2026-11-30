@@ -1,45 +1,13 @@
+import {courseGuidance} from '../services/courseGuidance';
 import {useRef,useState} from 'react';
 export const researchQuotation="\"Research has shown that each of us has a preferred interactional style when communicating. These four distinct reader communication styles (e.g., Expressive, Driver, Amiable, and Analytical) are deeply rooted in the field of behavioral psychology and are adapted from the statistical and clinical work of industrial psychologists David Merrill and Roger Reid in 'Social Styles Theory'\" (Sanchez and Bullock, 2021, p. 98).";
 
 // Educational characteristics supplied from the reader-style reference, not diagnostic criteria or model findings.
 export const communicationStyles=[
-  {name:'Expressive',description:'Ideas, energy and the bigger picture.',characteristics:[
-    "Look for opportunities to recognize achievements",
-    "Seek to inspire",
-    "Use an energetic and enthusiastic tone",
-    "Paint the big picture / vision before going into detail",
-    "Present ideas creatively",
-    "Provide lots of visual stimulus",
-    "Use \"action\" language",
-    "Use color"
-]},
-  {name:'Amiable',description:'Consideration, connection and collaboration.',characteristics:[
-    "Highlight the positive benefits to people",
-    "Write about the relationship in terms of \"one team\"",
-    "Offer personal commitments",
-    "Provide solutions to minimize the effects of change on people",
-    "Be friendly, warm, cooperative and patient",
-    "Show empathy to those affected by the recommendations"
-]},
-  {name:'Driver',description:'Clear actions and a direct path forward.',characteristics:[
-    "Focus on results, outcomes and the bottom line",
-    "Provide only necessary detail",
-    "Provide options to make the decision easy",
-    "Emphasize company / organizational context",
-    "State specific action required of decision maker",
-    "Keep it short and succinct",
-    "Make definitive statements",
-    "Avoid using excessive emotion"
-]},
-  {name:'Analytical',description:'Details, structure and precise information.',characteristics:[
-    "Structure and logic is important",
-    "Have all the facts in order",
-    "Use appropriate technical terms",
-    "Provide all necessary details",
-    "Use evidence to prove any claim",
-    "Explain the process step by step – show the logic",
-    "Talk specifically – not in generalizations"
-]},
+  {name:'Expressive',description:'Ideas, energy and the bigger picture.',characteristics:courseGuidance('Expressive')},
+  {name:'Amiable',description:'Consideration, connection and collaboration.',characteristics:courseGuidance('Amiable')},
+  {name:'Driver',description:'Clear actions and a direct path forward.',characteristics:courseGuidance('Driver')},
+  {name:'Analytical',description:'Details, structure and precise information.',characteristics:courseGuidance('Analytical')},
 ];
 
 // Small decorative line icons complement the labels; names and pressed states convey selection without color.

@@ -1,4 +1,4 @@
-const stages=[{name:'Discover',description:'Communication patterns'},{name:'Understand',description:'The received email'},{name:'Compose',description:'Your shared message'},{name:'Review',description:'Evidence and your decision'}];
+const stages=[{name:'Discover',description:'Communication patterns'},{name:'Understand',description:'The received email'},{name:'Compose & Review',description:'Write, review and approve'}];
 
 export function StageProgress({stage,disabled,onNavigate,blockedStages=[]}:{stage:number;disabled:boolean;onNavigate:(stage:number)=>void;blockedStages?:number[]}) {
   // Position is navigation state only: visiting a stage never marks analysis or review complete.

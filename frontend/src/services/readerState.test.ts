@@ -1,5 +1,5 @@
 import {describe,it,expect,vi,afterEach} from 'vitest';
-import {initialReader,receiveAnalysis,editReceived,reviewReader,currentReaderContext,analyzeReceivedEmail,canContinueToCompose} from './readerState';
+import {initialReader,receiveAnalysis,editReceived,reviewReader,currentReaderContext,analyzeReceivedEmail} from './readerState';
 import type {ReaderResult} from './readerState';
 const result:ReaderResult={primaryStyle:'Driver',uncertainty:'mixed',observations:[{style:'Driver',characteristic:'actions',excerpt:'Please review.'}],explanation:'Tentative.',limitations:['Not personality.']};
 afterEach(()=>vi.unstubAllGlobals());
@@ -16,11 +16,11 @@ describe('reader review state and transport',()=>{
   });
   it('invalidates stale analysis and confirmation on input change',()=>{
     const stale=editReceived(reviewReader(receiveAnalysis(result),'Driver'));
-    expect(stale.outdated).toBe(true);expect(stale.reviewed).toBe(false);expect(currentReaderContext('Changed email',stale)).toBeNull();
+    expect(stale.outdated).toBe(true);expect(stale.reviewed).toBe(false);expect(currentReaderContext('Changed email',stale).selectedStyle).toBeNull();
     const manual=reviewReader(stale,'Analytical');expect(manual.result).toBeNull();expect(manual.outdated).toBe(false);
     expect(currentReaderContext('Changed email',manual)?.selectedStyle).toBe('Analytical');
   });
-  it('never treats an unreviewed model suggestion as reader context',()=>expect(currentReaderContext('email',receiveAnalysis(result))).toBeNull());
+  it('carries a tentative suggestion without marking it user reviewed',()=>{const state=receiveAnalysis(result);expect(currentReaderContext('email',state).selectedStyle).toBe('Driver');expect(state.reviewed).toBe(false);expect(state.selectedStyle).toBeNull();});
   it('sends only the received email to the dedicated endpoint',async()=>{
     const fetchMock=vi.fn().mockResolvedValue({ok:true,json:async()=>result});vi.stubGlobal('fetch',fetchMock);
     expect(await analyzeReceivedEmail('Email\nparagraph')).toEqual(result);
@@ -46,10 +46,11 @@ it('explains an unreachable local backend',async()=>{
  await expect(analyzeReceivedEmail('email')).rejects.toThrow('local backend could not be reached');
 });
 
-it('requires an explicit current review before continuing to Compose',()=>{
- expect(canContinueToCompose(initialReader)).toBe(false);
- expect(canContinueToCompose(receiveAnalysis(result))).toBe(false);
- expect(canContinueToCompose(reviewReader(receiveAnalysis(result),'Amiable'))).toBe(true);
- expect(canContinueToCompose(reviewReader(receiveAnalysis(result),null))).toBe(true);
- expect(canContinueToCompose(editReceived(reviewReader(receiveAnalysis(result),'Driver')))).toBe(false);
+it('allows no-analysis and inconclusive handoff without a target style',()=>{expect(currentReaderContext('email',initialReader).selectedStyle).toBeNull();expect(currentReaderContext('email',receiveAnalysis({...result,primaryStyle:null})).selectedStyle).toBeNull();});
+
+it.each(['Expressive','Amiable','Driver','Analytical'] as const)('transfers %s while keeping manual provenance separate',style=>{
+ const state=receiveAnalysis({...result,primaryStyle:style});
+ expect(currentReaderContext('Exact\nemail',state)).toEqual({receivedEmail:'Exact\nemail',analysis:state.result,selectedStyle:style});
+ expect(state.reviewed).toBe(false);expect(state.selectedStyle).toBeNull();
+ const cleared=reviewReader(state,null);expect(currentReaderContext('Exact\nemail',cleared).selectedStyle).toBeNull();expect(cleared.reviewed).toBe(true);
 });

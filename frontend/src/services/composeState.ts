@@ -7,7 +7,7 @@ export interface ComposeRequest {receivedEmail:string;originalDraft:string;targe
 export function createComposeRequest(receivedEmail:string,originalDraft:string,reader:ReaderState,audience:AudienceContext,clarifications:Clarification[]):ComposeRequest {
   const context=currentReaderContext(receivedEmail,reader);
   if(!originalDraft.trim()) throw new ApiError('Write your original response before adapting.');
-  if(!context?.selectedStyle) throw new ApiError('Explicitly choose a target reader style before adapting.');
+  if(!context?.selectedStyle) throw new ApiError('Choose a target reader style in Compose before adapting.');
   // Do not trim, normalize or replace the author's draft or incoming context.
   return {receivedEmail,originalDraft,targetStyle:context.selectedStyle,audience,clarifications,communicationMode:'shared'};
 }

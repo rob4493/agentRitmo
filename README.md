@@ -2,24 +2,25 @@
 
 **Ritmo** (formerly Agent EL) is a human-centered AI communication-learning platform and English email workspace. It helps people understand communication styles and adapt their writing while retaining control of their intended message. AI suggestions require human review; Ritmo does not send email.
 
-This is an independent project. It is not an official United Nations application, partnership or endorsed project.
+Ritmo is an independent educational prototype.
 
 Repository: [rob4493/agentEl](https://github.com/rob4493/agentEl).
 
 ## Current functionality
 
-The local prototype follows **Discover → Understand → Compose → Review** across four screens:
+The local prototype follows **Discover → Understand → Compose & Review** across three screens:
 
 - **Discover:** explore Expressive, Amiable, Driver and Analytical communication through an interactive educational carousel. These are contextual writing patterns, not permanent personality labels.
-- **Understand:** optionally analyze a received email, then confirm or override the tentative reader-style suggestion before proceeding.
-- **Compose:** write an original response, choose a reader style and request a local Ollama adaptation. Incoming messages supply context; the original response remains authoritative. General clarity improvement and limited ambiguity clarification are also available.
-- **Review:** compare the original and suggestion, inspect warnings, edit and revalidate, regenerate or reject. Explicitly approve the current revision before copying. Editing source, audience or output revokes earlier validation and approval.
+- **Understand:** optionally analyze a received email, explore the tentative reader-style suggestion and its supporting observations before proceeding.
+- **Compose & Review:** write an original response and request a local Ollama adaptation, or improve clarity when no reader style is set. Incoming messages supply context; the original response remains authoritative. Explore an evidence-supported communication lesson and up to three interactive practices, then check the concise Final review summary. Edit and revalidate, regenerate or reject as needed. Explicitly approve the current revision before copying. Source, style and output changes revoke earlier validation and approval.
 
-Optional experimental AI meaning review adds one inference with the same model; it is not an independent accuracy check. Internal editing experiments and evaluation reports are not production features.
+Optional experimental AI meaning review remains available in backend/research utilities, outside the normal UI. It adds one inference with the same model and is not an independent accuracy check. Internal editing experiments and evaluation reports are not production features.
 
-Discover introduces four writing patterns; Understand analyzes an optional received email only when requested, using the configured local Ollama model. It displays Ritmo's tentative writing-style suggestion, a brief style description, and the established course guidance for communicating with the selected reader. Source evidence is validated internally and is not displayed in the result panel. Exact source matching does not establish that a style interpretation is correct. Users must confirm or override the suggestion (or explicitly choose Inconclusive) before continuing from Understand to Compose. Editing invalidates prior analysis and selection. Compose displays the incoming message and carries forward only an explicitly confirmed or manually selected target style. Its local Ollama adaptation uses the original response as the source of truth; incoming text is untrusted background, not permission to add facts. Writer-style analysis and personalized learning summaries remain planned. Mock mode does not fabricate reader analysis. Compose contains the working email workspace; Review reuses its comparison, findings and explicit approval controls. Navigation preserves entered values until the page is reloaded.
+Discover introduces four writing patterns; Understand analyzes an optional received email only when requested, using the configured local Ollama model. It displays Ritmo's tentative writing-style suggestion, a brief style description, and the established course guidance for communicating with the selected reader. Up to three validated source observations explain the suggestion, followed by a practical writing focus. Exact source matching does not establish that a style interpretation is correct. Users can continue without mandatory style confirmation, including when the result is inconclusive. Editing invalidates prior analysis and selection. Compose displays the incoming message and carries forward the tentative suggestion without recording user confirmation; users can override or clear it in Compose. Its local Ollama adaptation uses the original response as the source of truth; incoming text is untrusted background, not permission to add facts. General writer-style classification remains unimplemented; Review provides narrowly supported, evidence-based educational lessons. Mock mode does not fabricate reader analysis. Compose & Review contains the editors, preservation findings and explicit approval controls in one continuous page. Navigation preserves entered values until the page is reloaded.
 
-The Compose workspace has side-by-side editors on desktop and stacked editors on small screens, editable audience and goal suggestions with optional preferences below the original draft, a key-change summary, and expandable review panels. Approve and Copy approved are separate actions. The header reports backend availability and the configured provider; it does not claim that Ollama or a model is connected based on service health alone.
+The Compose workspace has side-by-side editors on desktop and stacked editors on small screens. **What you learned** teaches one supported communication skill using exact wording from the original or adapted response, an unchanged course-guidance connection and a practical takeaway. Up to **three activities** appear one at a time: choose wording, spot a narrowly verifiable difference, organize information or confirm an intention. General/hypothetical practice is clearly labeled; uncertain checks do not become quiz answer keys. Answers provide educational feedback and never edit, regenerate, approve or copy a response.
+
+**Final review** keeps material concerns visible with repeated reminders consolidated; independent affected passages remain available under the relevant reminder. Inconclusive checks receive a brief uncertainty notice. Raw validation diagnostics are not part of the normal interface; structured findings remain available through existing API responses and developer tools. Source, output, style, incoming-context and review-revision changes invalidate stale activities and approval. A changed intention requires editing and revalidation. Explicitly approving the current validated revision and copying remain separate actions. The header reports backend/provider availability, not model readiness.
 
 Mock mode only adjusts paragraph spacing and labels its output as a demonstration; it is not an AI rewrite. Real AI output can invent or omit information. Neither deterministic checks nor optional model review establishes semantic equivalence. The sender must review the exact final content.
 
@@ -84,7 +85,7 @@ npm run dev --prefix frontend
 
 Open [the workspace](http://127.0.0.1:5173). If that port is occupied, run `npm run dev --prefix frontend -- --port 5174` and open [port 5174](http://127.0.0.1:5174). Vite proxies `/api` to the backend on port 8000.
 
-The provider defaults to mock. Choose Get Started, enter an optional incoming email in Understand, and explicitly select/confirm a reader style. In Compose, write your own response, choose a target style if needed, then select **Adapt my response**. Style adaptation requires the configured local Ollama provider; mock mode returns an honest unavailable result, not a fabricated adaptation. **Improve clarity only** retains the existing general improvement/mock workflow. Answer any clarification questions, then review both drafts and warnings in Review. Edit and revalidate as needed, and explicitly approve before copying. Example loaders do not overwrite a nonempty response.
+The provider defaults to mock. Choose Get Started, enter an optional incoming email in Understand, and analyze it if desired, then continue without a mandatory style choice. In Compose, write your own response, choose a target style if needed, then select **Adapt my response**. Style adaptation requires the configured local Ollama provider; mock mode returns an honest unavailable result, not a fabricated adaptation. **Improve clarity** uses the existing general improvement/mock workflow when no target style is set. Answer any clarification questions, then review both editors, explore the learning activities and check Final review. Edit and revalidate as needed, and explicitly approve before copying.
 
 ## Enable local Ollama generation
 
@@ -154,10 +155,10 @@ The backend suite uses mock/stub inference and deterministic assertions; it requ
 
 ## Source layout and API
 
-- `frontend/src/`: workspace, typed API client, finding display and review-state logic.
+- `frontend/src/`: workspace, typed API client, course-linked activities, concise review summaries and revision/approval state.
 - `backend/app/`: schemas, clarification/fact extraction, generation workflow, deterministic comparison, optional model review and replaceable providers.
 - `backend/tests/`: automated backend tests.
-- `evaluation/fixtures/stagingEmail.json`: synthetic release example used by the frontend and backend tests.
+- `evaluation/fixtures/stagingEmail.json`: preserved synthetic release fixture used by tests and evaluation utilities.
 - `evaluation/fixtures/communicationScenarios.json`: synthetic correct/incorrect accessibility, praise, action, negative-result, commitment and release scenarios used by tests.
 
 The fixtures are source/test inputs, not real correspondence or raw model reports. Their dates and facts remain fixed for reproducible checks.
@@ -177,13 +178,13 @@ Interactive request/response schemas are available at [the backend API docs](htt
 
 ## Known limitations and privacy
 
-- Keyword/lexical checks have false positives and missed errors. Conservative wording warnings also flag legitimate paraphrases. Numbers are compared as sets, and date/entity/negation handling is limited.
+- Keyword/lexical checks have false positives and missed errors. Conservative wording warnings also flag legitimate paraphrases. Numbers and timing are compared as occurrence-aware evidence with bounded subject associations; date/entity/negation handling remains limited.
 - AI generation can invent attachments, claims, praise, commitments or framing despite its instructions. Human editing and review remain necessary.
 - Optional review uses the same model, can repeat generation errors and can be wrong even with exact quotations. Empty findings never mean fully verified meaning.
 - Source character limits do not guarantee that source plus audience context fits the model's loaded token context. Long inputs, cold starts, concurrency and request cancellation need further evaluation.
 - The UI supports local review; approval is not a signed audit record. Automated frontend tests are state tests, not comprehensive browser, clipboard, accessibility or device certification.
 - The application is designed for English; it does not enforce language detection. Personalized Mode C and multilingual generation are not implemented.
-- Four synthetic Compose scenarios are available only in the Vite development build. They expose intended demonstration styles separately from live classifications and require explicit loading/normal human style selection. Their starter responses load only into an empty editor; they are not validated accuracy examples.
+- Synthetic demonstration fixtures and evaluation utilities remain available to development tests; example-loading controls are not shown in the normal interface.
 - Adaptation can omit qualifications or invent explanations even when amounts/dates remain unchanged. Model-described style changes also require review. Conservative checks can warn about legitimate paraphrases and miss altered names, nuanced commitments or paraphrased incoming additions.
 - Compose checks also flag some changed word quantities, weekdays/times, sender sign-offs, commitment strength, conditions and status transitions. These warnings are incomplete heuristics; a clear prompt and an empty warning list do not establish faithful meaning or correct style.
 - Drafts are held in application memory without a user database or intentional server-side draft persistence. There are no email account integrations, automatic sending or hosted AI providers. OS clipboard history and Ollama's own behavior are outside application control.

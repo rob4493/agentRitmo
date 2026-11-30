@@ -11,6 +11,12 @@ from app.providers.ollamaProvider import OllamaProvider
 from app.composeAdaptation import ComposeRequest, adaptResponse, composeInstructions
 from app.providers.modelProvider import ProviderUnavailable
 
+@pytest.fixture(autouse=True)
+def isolatedProviderEnvironment(monkeypatch):
+    monkeypatch.setenv('COMMUNICATION_PROVIDER','mock')
+    monkeypatch.setenv('OLLAMA_BASE_URL','http://127.0.0.1:11434')
+    monkeypatch.setenv('OLLAMA_MODEL','qwen3.5:4b')
+
 client=TestClient(app)
 draft='I may review the plan on December 4. I have not approved the budget. Could you confirm the scope?'
 
@@ -51,6 +57,7 @@ def testActualOllamaTransportSeparatesContextAndNeverChangesSettings(monkeypatch
     assert response.status_code==200
     result=response.json();assert result['improvedDraft']==draft and result['targetStyle']=='Analytical'
     assert result['isMock'] is False and result['validation']['status']=='reviewRequired'
+    assert len(sent)==1  # No hidden second inference or automatic model review.
     payload=sent[0];system=payload['messages'][0]['content'];user=json.loads(payload['messages'][1]['content'])
     assert incoming not in system and draft not in system
     assert user['receivedEmail']==incoming and user['originalDraft']==draft
@@ -66,7 +73,10 @@ def testChangedFactsAndStrengthenedCommitmentsAreFlagged():
         result=adaptResponse(ComposeRequest(**body()),provider)
     categories={f.category for f in result.validation.findings}
     assert {'numericalChange','deadlineChange'}<=categories
-    assert categories & {'unsupportedCommitment','uncertaintyChanged','statusChanged'}
+    commitment=[f for f in result.validation.findings if f.category=='unsupportedCommitment']
+    assert commitment and any(f.sourceEvidence=='I may review the plan on December 4.' and f.generatedText=='I will review the plan on December 5.' for f in commitment)
+    limitation=[f for f in result.validation.findings if f.category=='qualificationChanged']
+    assert limitation and any(f.sourceEvidence=='I have not approved the budget.' for f in limitation)
     assert result.preservationWarnings and result.validation.semanticStatus=='unavailable'
 
 
@@ -99,16 +109,19 @@ def testAmbiguityCannotBeSilentlyResolvedFromIncoming(monkeypatch):
 
 def testTransportFailureReturnsServiceErrorWithoutFallback(monkeypatch):
     monkeypatch.setenv('COMMUNICATION_PROVIDER','ollama')
-    with patch('app.providers.ollamaProvider.openLocalRequest',side_effect=URLError('offline')):
+    with patch('app.providers.ollamaProvider.openLocalRequest',side_effect=URLError('offline')) as transport:
         response=client.post('/api/adaptResponse',json=body())
     assert response.status_code==503 and 'No fallback' in response.json()['detail']
+    assert transport.call_count==1
+    assert 'improvedDraft' not in response.json()
 
 
 @pytest.mark.parametrize('report',[{}, {'adaptedDraft':' ','styleAdjustments':[]}, {'adaptedDraft':draft,'styleAdjustments':['x'*241]}, {'adaptedDraft':draft,'styleAdjustments':[],'approval':True}])
 def testInvalidStructuredOutputNeverAccepted(report):
     provider=OllamaProvider('http://127.0.0.1:11434','qwen3.5:4b')
-    with patch.object(provider,'chat',return_value=json.dumps(report)),pytest.raises(ProviderUnavailable):
+    with patch.object(provider,'chat',return_value=json.dumps(report)) as chat,pytest.raises(ProviderUnavailable):
         adaptResponse(ComposeRequest(**body()),provider)
+    chat.assert_called_once()
 
 
 @pytest.mark.parametrize('style',['Expressive','Amiable','Driver','Analytical'])
@@ -130,8 +143,16 @@ def testCourseGuidancePreservesAllHandoutBulletsAndOverridesUnsafeAdditions():
     root=Path(__file__).resolve().parents[2]
     text=(root/'frontend/src/components/discoverScreen.tsx').read_text(encoding='utf-8')
     stored=json.loads((root/'backend/app/references/composeStyleGuidance.json').read_text(encoding='utf-8'))
-    found={name:json.loads('['+value+']') for name,value in re.findall(r"name:'(Expressive|Amiable|Driver|Analytical)'.*?characteristics:\[([\s\S]*?)\]",text)}
+    from hashlib import sha256
+    adapter=(root/'frontend/src/services/courseGuidance.ts').read_text(encoding='utf-8')
+    assert "../../../backend/app/references/composeStyleGuidance.json" in adapter
+    assert "reference.styles.find" in adapter
+    found=dict(re.findall(r"name:'(Expressive|Amiable|Driver|Analytical)'.*?characteristics:courseGuidance\('([^']+)'\)",text))
     assert sum(len(x['guidance']) for x in stored['styles'])==29
+    # Canonical values hash is independent of JSON indentation/line endings.
+    # It protects the approved wording/order after eliminating duplicate arrays.
+    assert sha256(json.dumps(stored['styles'],ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()=='85d4645122068de8263b5e82f5105a6fcc8861c36dabfb0ef6ac3029a166d045'
     for item in stored['styles']:
-        assert item['guidance']==found[item['style']]
+        assert item['style']==found[item['style']]
+        assert all(bullet in composeInstructions(item['style']) for bullet in item['guidance'])
         assert 'subordinate to meaning preservation' in composeInstructions(item['style'])

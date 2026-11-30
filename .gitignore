@@ -80,6 +80,8 @@ Thumbs.db
 AGENTS.md
 /publicationReview.md
 /technicalDocumentation.md
+/developmentHistory.md
+/knownLimitations.md
 
 # Unused legacy logo retained locally; current branding uses ritmoMonogram.svg.
 /frontend/public/brand/agentElMonogram.svg

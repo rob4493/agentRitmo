@@ -5,12 +5,12 @@ import {ComposeContext,AdaptationNotes} from './composeContext';
 import {ReviewSummary} from './journeyScreens';
 import type {AdaptationResult} from '../types/contracts';
 
-it('shows incoming context exactly but never preselects a model suggestion',()=>{
+it('shows incoming context exactly and permits an unspecified target',()=>{
  const html=renderToStaticMarkup(<ComposeContext receivedEmail={'First paragraph.\n\nSecond paragraph.'} selectedStyle={null} modelStyle="Amiable" disabled={false} onSelect={()=>{}}/>);
- expect(html).toContain('First paragraph.\n\nSecond paragraph.');expect(html).toContain('has not been confirmed');expect(html).toContain('<option value="" selected="">');expect(html).toContain('required=""');
+ expect(html).toContain('First paragraph.\n\nSecond paragraph.');expect(html).toContain('No target style specified');expect(html).toContain('<option value="" selected="">');expect(html).toContain('required=""');
 });
 it('shows an explicit override and disables changes during processing',()=>{
- const html=renderToStaticMarkup(<ComposeContext receivedEmail="email" selectedStyle="Driver" modelStyle="Amiable" disabled onSelect={()=>{}}/>);
+ const html=renderToStaticMarkup(<ComposeContext receivedEmail="email" selectedStyle="Driver" modelStyle="Amiable" manualChoice disabled onSelect={()=>{}}/>);
  expect(html).toContain('Selected by you: Driver');expect(html).toContain('<option value="Driver" selected="">');expect(html).toContain('disabled=""');
 });
 it('passes both drafts and selected style to Review without claiming equivalence',()=>{
@@ -21,3 +21,5 @@ it('does not reuse a model change explanation after the user edits',()=>{
  const result={targetStyle:'Driver',styleAdjustments:['Original explanation'],preservationWarnings:['Review']} as AdaptationResult;
  const html=renderToStaticMarkup(<AdaptationNotes result={result} edited/>);expect(html).not.toContain('Original explanation');expect(html).toContain('no longer describes this version');
 });
+
+it('labels a transferred suggestion separately from a user choice',()=>{const html=renderToStaticMarkup(<ComposeContext receivedEmail="email" selectedStyle="Amiable" modelStyle="Amiable" disabled={false} onSelect={()=>{}}/>);expect(html).toContain('Ritmo suggestion: Amiable');expect(html).toContain('You can change this suggestion');expect(html).not.toContain('Selected by you');expect(html).toContain('<option value="Amiable" selected="">');});

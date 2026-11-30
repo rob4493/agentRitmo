@@ -11,10 +11,10 @@ const request=()=>createComposeRequest('Incoming\nemail.','  I can help on Decem
 afterEach(()=>{vi.unstubAllGlobals();vi.useRealTimers();});
 
 describe('Compose human choice and original preservation',()=>{
- it('transfers only an explicit confirmed/overridden style and exact source strings',()=>{
+ it('preserves a manual override and exact source strings',()=>{
   const next=request();expect(next.targetStyle).toBe('Amiable');expect(next.receivedEmail).toBe('Incoming\nemail.');expect(next.originalDraft).toBe('  I can help on December 4.\n');expect(report.primaryStyle).toBe('Driver');
  });
- it.each([initialReader,receiveAnalysis(report),reviewReader(initialReader,null),editReceived(reviewReader(receiveAnalysis(report),'Driver'))])('never promotes an unconfirmed, unspecified or outdated style',reader=>expect(()=>createComposeRequest('email','draft',reader,audience,[])).toThrow('Explicitly choose'));
+ it.each([initialReader,reviewReader(initialReader,null),editReceived(reviewReader(receiveAnalysis(report),'Driver'))])('does not adapt with an unspecified or outdated style',reader=>expect(()=>createComposeRequest('email','draft',reader,audience,[])).toThrow('Choose a target'));
  it('rejects empty drafts',()=>expect(()=>createComposeRequest('email',' \n',reviewReader(initialReader,'Driver'),audience,[])).toThrow('original response'));
  it('lets a manual choice work without analysis and revokes validation after changes',()=>{
   expect(createComposeRequest('','Draft',reviewReader(initialReader,'Analytical'),audience,[]).targetStyle).toBe('Analytical');
@@ -47,3 +47,5 @@ describe('Compose API',()=>{
   const pending=expect(createAdaptationClient()(next)).rejects.toThrow('timed out');await vi.advanceTimersByTimeAsync(70000);await pending;expect(next.originalDraft).toBe(request().originalDraft);
  });
 });
+
+it('uses a transferred suggestion without recording explicit user selection',()=>{const reader=receiveAnalysis(report);expect(createComposeRequest('email','draft',reader,audience,[]).targetStyle).toBe('Driver');expect(reader.reviewed).toBe(false);expect(reader.selectedStyle).toBeNull();});

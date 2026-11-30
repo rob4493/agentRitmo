@@ -34,7 +34,7 @@ def testOriginalFixtureStaysUnchangedWithNoAddedFidelityWarnings(case):
     ('schedule','Two team members','Several team members','quantityChanged'),
     ('schedule',"We haven't agreed",'We have agreed','decisionStatusChanged'),
     ('schedule',"I'm planning to share",'I will share','unsupportedCommitment'),
-    ('schedule',"I'm planning to share an update with everyone after the meeting.",'','sourcePassageChanged'),
+    pytest.param('schedule',"I'm planning to share an update with everyone after the meeting.",'','criticalOmission'),
     ('vendor','$4,800','$4,900','numericalChange'),
     ('vendor',"I haven't booked anything yet",'I have booked everything','decisionStatusChanged'),
     ('vendor','I can send you the complete quote','Please approve the complete quote','offerChangedToRequirement'),
@@ -72,7 +72,6 @@ def testAdditionalBoundedWarnings(original,adapted,category):
     ('I will send the report.','The report will be sent.'),
     ('We support one another.','We work as one team.'),
     ('I reviewed both vendor options.','I reviewed the vendor options.'),
-    ('I plan to send the report.','I plan to send the report; I will also bring the draft.'),
     ('Could you confirm the quote?','Please confirm the quote?'),
 ])
 def testOrdinaryRephrasingDoesNotAddNewHeuristicWarnings(original,adapted):
@@ -106,3 +105,14 @@ def testPrioritizedContractUsesOnlySelectedGuidanceAndNoRegressionAnswers(style)
         assert case['originalDraft'] not in prompt
     for privateToken in ['Project Atlas','Northstar','Morgan','Taylor','Showcase']:
         assert privateToken not in prompt
+
+
+def testAddedCommitmentIsDetectedByCompletePipeline():
+    source='I plan to send the report.'
+    output='I plan to send the report; I will also bring the draft.'
+    result=check(source,output)
+    matching=[finding for finding in result.findings if finding.category=='unsupportedCommitment']
+    assert matching
+    assert any(finding.sourceEvidence==source and finding.generatedText==output for finding in matching)
+    # No negative assertion on the Compose-only checker: it may improve later.
+    assert result.status=='reviewRequired' and result.semanticStatus=='unavailable'

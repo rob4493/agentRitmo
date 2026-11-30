@@ -9,6 +9,8 @@ from .emailSchemas import EmailRequest, ImprovementResult, Finding, ValidationRe
 from .readerAnalysis import WritingStyle
 from .meaningValidator import extractFacts, validateMeaning
 from .composePreservation import reviewAdaptationFidelity
+from .warningIdentity import deduplicateFindings
+from .contextualPreservation import reviewIncomingAuthority
 from .ambiguityChecker import unresolvedQuestions
 from .agentWorkflow import ClarificationRequired
 from .providers.ollamaProvider import OllamaProvider
@@ -46,15 +48,10 @@ def validateAdaptedResponse(request: ComposeValidationRequest) -> ValidationResu
         if re.search(r'\b(?:not|no|never|cannot|unless|provided that|only if|subject to)\b',fact.sourcePassage,re.I) and fact.sourcePassage not in request.improvedDraft:
             validation.findings.append(Finding(category='qualificationChanged',severity='warning',
                 explanation='A negative or conditional qualification was reworded or omitted. Verify that its limitation is preserved.',sourceEvidence=fact.sourcePassage))
-    # The incoming email is not sender-authored evidence. This catches literal
-    # imports only; paraphrased additions can still escape these limited checks.
-    incomingFacts=extractFacts(request.receivedEmail).facts if request.receivedEmail.strip() else []
-    for fact in incomingFacts:
-        if fact.sourcePassage in request.improvedDraft and fact.sourcePassage not in request.originalDraft:
-            validation.findings.append(Finding(category='incomingContextAddition',severity='warning',
-                explanation='An incoming-email passage was copied into the response without appearing in your original draft. Verify that you intend to state it.',
-                sourceEvidence=fact.sourcePassage,generatedText=fact.sourcePassage))
-    validation.findings.extend(reviewAdaptationFidelity(request.originalDraft,request.improvedDraft,validation.findings))
+    confirmedTexts=[answer.answer for answer in request.clarifications]+([request.audience.requiredDetails] if request.audience else [])
+    validation.findings.extend(reviewIncomingAuthority(request.originalDraft,request.improvedDraft,request.receivedEmail,confirmedTexts,[(answer.sourcePassage,answer.answer) for answer in request.clarifications]))
+    validation.findings=deduplicateFindings(request.originalDraft,request.improvedDraft,validation.findings)
+    validation.findings.extend(reviewAdaptationFidelity(request.originalDraft,request.improvedDraft,validation.findings,confirmedTexts))
     return validation
 
 

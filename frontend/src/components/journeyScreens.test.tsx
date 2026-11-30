@@ -5,24 +5,24 @@ import {DiscoverScreen,UnderstandScreen,ReviewSummary,communicationStyles} from 
 import {initialReader} from '../services/readerState';
 import {StageProgress} from './stageProgress';
 
-describe('four-stage screens',()=>{
+describe('three-stage navigation and retained screen utilities',()=>{
   it('introduces four writing patterns without claiming classification works',()=>{
     const html=renderToStaticMarkup(<DiscoverScreen onStart={()=>{}}/>);
     for(const style of communicationStyles) expect(html).toContain(style.name);
     expect(html).toContain('Get Started');expect(html).toContain('not fixed personality types');expect(html).toContain('About this preview');expect(html).toContain('How to write for this reader');
   });
   it('renders retained received input and honest unavailable analysis',()=>{
-    const html=renderToStaticMarkup(<UnderstandScreen receivedEmail="Please review the proposed schedule." disabled={false} analyzing={false} reader={initialReader} onAnalyze={()=>{}} onReview={()=>{}} onChange={()=>{}}/>);
+    const html=renderToStaticMarkup(<UnderstandScreen receivedEmail="Please review the proposed schedule." disabled={false} analyzing={false} reader={initialReader} onAnalyze={()=>{}} onChange={()=>{}}/>);
     expect(html).toContain('Please review the proposed schedule.');expect(html).toContain('No current analysis');expect(html).toContain('configured local Ollama');
   });
   it('renders all navigation positions without claiming completed analysis',()=>{
-    for(let stage=0;stage<4;stage++) {
+    for(let stage=0;stage<3;stage++) {
       const html=renderToStaticMarkup(<StageProgress stage={stage} disabled={false} onNavigate={()=>{}}/>);
       expect(html.match(/aria-current="step"/g)).toHaveLength(1);
       expect(html).not.toContain('isComplete');
-      for(const label of ['Discover','Understand','Compose','Review']) expect(html).toContain(label);
+      for(const label of ['Discover','Understand','Compose &amp; Review']) expect(html).toContain(label);
     }
-    expect(renderToStaticMarkup(<StageProgress stage={2} disabled onNavigate={()=>{}}/>).match(/disabled=""/g)).toHaveLength(4);
+    expect(renderToStaticMarkup(<StageProgress stage={2} disabled onNavigate={()=>{}}/>).match(/disabled=""/g)).toHaveLength(3);
   });
   it('keeps empty review and learning placeholders honest',()=>{
     const html=renderToStaticMarkup(<ReviewSummary originalDraft="" improvedDraft="" hasResult={false} hasValidation={false} factCount={0} findingCount={0} isMock={false} comparison={null} findings={<p>Important warnings</p>} actions={null}/>);

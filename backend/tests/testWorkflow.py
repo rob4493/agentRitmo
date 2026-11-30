@@ -11,6 +11,12 @@ from app.providers.modelProvider import ProviderUnavailable
 from app.emailSchemas import EmailRequest
 
 fixture = json.loads((Path(__file__).resolve().parents[2] / "evaluation/fixtures/stagingEmail.json").read_text())
+@pytest.fixture(autouse=True)
+def isolatedProviderEnvironment(monkeypatch):
+    monkeypatch.setenv('COMMUNICATION_PROVIDER','mock')
+    monkeypatch.setenv('OLLAMA_BASE_URL','http://127.0.0.1:11434')
+    monkeypatch.setenv('OLLAMA_MODEL','qwen3.5:4b')
+
 client = TestClient(app)
 
 def testHealth():
@@ -20,7 +26,8 @@ def testHealth():
 def testInputLimits(draft):
     assert client.post("/api/improve", json={**fixture, "originalDraft": draft}).status_code == 422
 
-def testMockContract():
+def testMockContract(monkeypatch):
+    monkeypatch.setenv("COMMUNICATION_PROVIDER", "mock")
     response = client.post("/api/improve", json=fixture)
     assert response.status_code == 200
     result = response.json()
@@ -44,13 +51,15 @@ def testStableEvidence():
     ("25,000", "50,000"),
     ("no confirmed resolution date", "a guaranteed resolution"),
 ])
-def testDeliberateChanges(old,new):
+def testConservativeWordingWarningsRemainForDeliberateChanges(old,new):
     result = validateMeaning(fixture["originalDraft"], fixture["originalDraft"].replace(old,new))
     assert any(finding.category == "sourcePassageChanged" for finding in result.findings)
 
 def testUnsupportedAchievement():
     result = validateMeaning(fixture["originalDraft"], fixture["originalDraft"] + "\nWe also doubled performance.")
     assert any(finding.category == "unsupportedOrReworded" for finding in result.findings)
+    matches=[finding for finding in result.findings if finding.category=="unsupportedAccomplishment"]
+    assert matches and any(finding.generatedText=="We also doubled performance." for finding in matches)
 
 def testNumericalAndDeadlineReports():
     result = validateMeaning(fixture["originalDraft"], fixture["originalDraft"].replace("November 18", "December 19"))

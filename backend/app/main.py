@@ -60,12 +60,17 @@ def composeResponse(request: ComposeRequest):
         return adaptResponse(request,getProvider())
     except ClarificationRequired as error:
         raise HTTPException(status_code=409,detail={'code':'clarificationRequired','questions':[q.model_dump() for q in error.questions]}) from error
-    except (ProviderUnavailable,ValueError) as error:
+    except ValueError as error:
+        raise HTTPException(status_code=422,detail=str(error)) from error
+    except ProviderUnavailable as error:
         raise HTTPException(status_code=503,detail=str(error)) from error
 
 
 def validateComposeResponse(request: ComposeValidationRequest):
-    return validateAdaptedResponse(request)
+    try:
+        return validateAdaptedResponse(request)
+    except ValueError as error:
+        raise HTTPException(status_code=422,detail=str(error)) from error
 
 def semanticReview(request: ValidationRequest):
     try:

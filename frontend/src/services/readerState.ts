@@ -7,8 +7,8 @@ export const initialReader:ReaderState={result:null,outdated:false,selectedStyle
 export function editReceived(state:ReaderState):ReaderState {return {...initialReader,result:state.result,outdated:Boolean(state.result)};}
 export function receiveAnalysis(result:ReaderResult):ReaderState {return {...initialReader,result};}
 export function reviewReader(state:ReaderState,selectedStyle:WritingStyle|null):ReaderState {return {...state,result:state.outdated?null:state.result,outdated:false,selectedStyle,reviewed:true};}
-export function canContinueToCompose(state:ReaderState):boolean {return state.reviewed&&!state.outdated;}
-export function currentReaderContext(receivedEmail:string,state:ReaderState) {return state.reviewed&&!state.outdated?{receivedEmail,analysis:state.result,selectedStyle:state.selectedStyle}:null;}
+// A carried suggestion is usable context, not explicit human confirmation. Manual choices (including clearing) take precedence.
+export function currentReaderContext(receivedEmail:string,state:ReaderState) {return {receivedEmail,analysis:state.outdated?null:state.result,selectedStyle:state.outdated?null:state.reviewed?state.selectedStyle:state.result?.primaryStyle||null};}
 export async function analyzeReceivedEmail(receivedEmail:string):Promise<ReaderResult> {
   const controller=new AbortController();
   const timeoutId=setTimeout(()=>controller.abort(),70000);
