@@ -7,7 +7,8 @@
   NODE_VERSION = "22"
   VITE_BETA_ENABLED = "true"
   VITE_BETA_ACCESS_MODE = "public"
-  VITE_INFERENCE_ENABLED = "false"
+  # VITE_INFERENCE_ENABLED is managed in the production build environment.
+  # Leaving it out here lets the owner activate later without changing source.
 
 # Public hosted access has no code or registration gate.
 # Server-side provider eligibility and durable admission remain required.
