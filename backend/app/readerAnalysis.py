@@ -64,7 +64,7 @@ def readerModelSchema() -> dict:
 def analyzeReader(request: ReaderRequest, provider) -> ReaderResult:
     limitations = ["This analysis describes characteristics of the writing sample, not the sender's personality or permanent communication preferences.", "Quotes are checked against the submitted text; their style interpretation is tentative and may be incorrect. Styles can overlap."]
     if not hasattr(provider, 'analyzeReader'):
-        raise ProviderUnavailable('Writing-style analysis requires the configured local Ollama provider. It is unavailable in mock mode; no fabricated analysis or fallback was used.')
+        raise ProviderUnavailable('Writing-style analysis requires the configured Ollama or Gemini provider. It is unavailable in mock mode; no fabricated analysis or fallback was used.')
     report = provider.analyzeReader(request)
     # Exact quotation establishes only what was written, never the correctness of a style interpretation.
     accepted = []

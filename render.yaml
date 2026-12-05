@@ -1,0 +1,74 @@
+# Prepared public educational hosting with ongoing Neon counters; no expiry.
+# No Render temporary database or paid database is provisioned.
+# Prepared configuration only. Importing this Blueprint can create/deploy a service;
+# do not import/sync until separate deployment approval and readiness blockers are resolved.
+services:
+  - type: web
+    name: ritmo-api
+    runtime: python
+    # Free pre-launch service; idle cold starts are expected.
+    plan: free
+    repo: https://github.com/rob4493/agentEl
+    branch: main
+    rootDir: backend
+    autoDeployTrigger: 'off'
+    buildCommand: pip install -r requirements.txt
+    # One process: the current admission windows/semaphores are in-memory.
+    # Forwarded client identity is intentionally not trusted without proxy verification.
+    startCommand: python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --no-proxy-headers --no-access-log
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.16
+      - key: COMMUNICATION_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      # No Gemini key is needed or provisioned while hosted inference is off.
+      - key: INFERENCE_ENABLED
+        value: "false"
+      - key: BETA_ENABLED
+        value: "true"
+      - key: BETA_ACCESS_MODE
+        value: public
+      - key: HOSTED_INPUT_MODE
+        value: general
+      - key: USAGE_PROTECTION_ENABLED
+        value: "true"
+      - key: USAGE_DATABASE_URL
+        sync: false
+      # Render/Linux trust store; never copy the workstation's Windows CA path.
+      - key: USAGE_SSL_ROOT_CERT
+        value: system
+      - key: USAGE_SCOPE
+        value: ritmo-educational-beta
+      - key: USAGE_DAILY_LIMIT
+        value: "50"
+      - key: USAGE_TOTAL_LIMIT
+        value: "200"
+      - key: USAGE_DAILY_BUDGET_MICROS
+        value: "0"
+      - key: USAGE_TOTAL_BUDGET_MICROS
+        value: "0"
+      - key: USAGE_REQUEST_COST_CEILING_MICROS
+        value: "0"
+      # Owner must review paid pricing/budgets and configure the existing ledger
+      # with matching values before startup. These flags never enable billing.
+      - key: GEMINI_PAID_SERVICE_CONFIRMED
+        value: "false"
+      - key: USAGE_COST_BOUND_CONFIRMED
+        value: "false"
+      - key: HOSTED_PROVIDER_ELIGIBILITY_CONFIRMED
+        value: "false"
+      - key: BETA_ALLOWED_ORIGINS
+        value: https://ritmoagent.netlify.app
+      - key: BETA_TRUST_CLOUDFLARE_IP
+        value: "false"
+      - key: BETA_MAX_REQUEST_BYTES
+        value: "262144"
+      - key: BETA_REQUESTS_PER_MINUTE
+        value: "60"
+      - key: BETA_INFERENCES_PER_MINUTE
+        value: "4"
+      - key: BETA_MAX_REQUESTS
+        value: "8"

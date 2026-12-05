@@ -109,3 +109,62 @@ def testConflictingSameEntityCounterpartsRemainUncertain():
     assert matchContextEvidences(source,output)==[]
     assert matchContextEvidence(source,output) is None
     assert reviewNumericalTiming(source.text,'Cedar costs $40. Cedar costs $60.')
+
+
+def testCompleteMetricHeadingEvidence():
+    from app.contextualEvidence import scopedBulletEvidence
+    source=contextualClauses('We had 40 people start the pilot, and 32 finished, so that is an 80% completion rate (32 out of 40).')[0]
+    text='Regarding the pilot metrics:\n- Participants started: 40\n- Participants finished: 32\n- Completion rate: 80% (32 out of 40)\n\nOther details follow.'
+    scopes=scopedBulletEvidence(text)
+    assert len(scopes)==1 and '32' in scopes[0].text and '80%' in scopes[0].text
+    match=matchContextEvidence(source,contextualClauses(text)+scopes)
+    assert match and '32' in match.text and '80%' in match.text
+    assert text[match.startOffset:match.endOffset]==match.text
+    assert 'Other details' not in match.text
+
+
+def testOrdinalDoesNotCreateEntityOrSelectUnrelatedApproval():
+    source=contextualClauses("First, we could create a welcome wall with photos of our team's projects.")[0]
+    text="1. Welcome Wall: Ignite engagement with photos of our team's projects.\n\nThe communications team has approved the project photos, but the video still needs review."
+    assert 'first' not in evidenceEntities(source)
+    match=matchContextEvidence(source,contextualClauses(text))
+    assert match and 'Welcome Wall' in match.text and 'approved' not in match.text
+
+
+@pytest.mark.parametrize('source,output',[
+ ('Cedar can send the quote if management agrees.','Cedar can send the quote if management agrees.'),
+ ('Cedar can send the quote if management agrees.','Cedar will send the quote.'),
+ ('Cedar costs an estimated $50.','Cedar costs $50.'),
+])
+def testAssociatedChangesStayReviewable(source,output):
+    match=matchContextEvidence(contextualClauses(source)[0],contextualClauses(output))
+    assert match and 'Cedar' in match.text
+    if source!=output:assert validatePair(source,output)
+
+
+def testFrozenGeminiEvidenceAssociations():
+    import json
+    from pathlib import Path
+    from app.contextualEvidence import scopedBulletEvidence
+    cases=json.loads((Path(__file__).parent/'fixtures/geminiEvidenceCases.json').read_text(encoding='utf-8'))['cases']
+    for case in cases:
+        source=case['originalDraft'];output=case['adaptedDraft']
+        findings=validatePair(source,output)
+        assert all(not f.sourceEvidence or f.sourceEvidence in source for f in findings)
+        assert all(not f.generatedText or f.generatedText in output for f in findings)
+        if case['style']=='Analytical':
+            clause=next(c for c in contextualClauses(source) if '40 people' in c.text)
+            match=matchContextEvidence(clause,contextualClauses(output)+scopedBulletEvidence(output))
+            assert match and '32' in match.text and '80%' in match.text
+        if case['style']=='Expressive':
+            assert not any('First, we could create a welcome wall' in f.sourceEvidence and 'The communications team has approved' in f.generatedText for f in findings)
+        if case['style']=='Driver':
+            assert any(f.category=='decisionStatusChanged' and 'estimated' in f.sourceEvidence and '$4,800' in f.generatedText for f in findings)
+
+
+def testMissingMetricNotManufacturedByHeading():
+    from app.contextualEvidence import scopedBulletEvidence
+    text='Metrics:\n- Started: 40\n- Completed: 80%'
+    scope=scopedBulletEvidence(text)[0]
+    assert '32' not in scope.text
+    assert validatePair('40 started, 32 finished, 80% completed.',text)

@@ -1,4 +1,4 @@
-"""Opt-in private-beta boundary. Never stores email bodies or plaintext codes."""
+"""Opt-in public/private beta boundary. Never stores email bodies or plaintext codes."""
 from collections import deque
 import asyncio
 from contextvars import ContextVar
@@ -15,7 +15,11 @@ import re
 from threading import BoundedSemaphore, Lock
 from time import monotonic
 from urllib.parse import urlparse
+from .providers.geminiProvider import GeminiProvider
 from fastapi import HTTPException
+from fastapi.responses import JSONResponse
+from .usageProtection import UsageSettings, UsageLedger, usagePolicyHash
+from .hostedInputs import HostedInputPolicy
 from .providers.ollamaProvider import OllamaProvider
 
 inferencePaths={'/api/improve','/api/adaptResponse','/api/readerAnalysis','/api/review'}
@@ -40,28 +44,58 @@ class BetaSettings:
     failedAuthPerMinute: int=10
     maxRequests: int=8
     trustCloudflareIp: bool=False
+    accessMode: str='private'
+    usage: UsageSettings|None=None
+    inputMode: str="general"
+    inferenceEnabled: bool=True
 
     @classmethod
     def fromEnvironment(cls):
-        if not envFlag('BETA_ENABLED'):return cls()
+        usageEnabled=envFlag('USAGE_PROTECTION_ENABLED')
+        inferenceEnabled=envFlag('INFERENCE_ENABLED','true')
+        if os.getenv('RENDER')=='true' and not usageEnabled:raise ValueError('Render deployment requires durable usage protection.')
+        if not envFlag('BETA_ENABLED'):
+            if usageEnabled:raise ValueError('Durable hosted usage protection requires BETA_ENABLED=true.')
+            return cls()
         origins=tuple(x.strip() for x in os.getenv('BETA_ALLOWED_ORIGINS','https://ritmoagent.netlify.app').split(',') if x.strip())
         if not origins:raise ValueError('Beta requires explicit allowed origins')
         for origin in origins:
             parsed=urlparse(origin)
             if parsed.scheme!='https' or not parsed.hostname or parsed.username or parsed.password or parsed.path or parsed.query or parsed.fragment or '*' in origin:
                 raise ValueError('Beta origins must be exact HTTPS origins without paths or wildcards')
-        if os.getenv('COMMUNICATION_PROVIDER')!='ollama':raise ValueError('Beta requires the explicitly configured local Ollama provider')
-        OllamaProvider(os.getenv('OLLAMA_BASE_URL','http://127.0.0.1:11434'),os.getenv('OLLAMA_MODEL','qwen3.5:4b'))
-        codeFile=os.getenv('BETA_CODE_FILE','')
-        if not codeFile:raise ValueError('Beta requires a private access-code file')
+        # Validate the explicitly selected provider without connecting or falling back.
+        providerName=os.getenv('COMMUNICATION_PROVIDER')
+        if providerName=='ollama':
+            OllamaProvider(os.getenv('OLLAMA_BASE_URL','http://127.0.0.1:11434'),os.getenv('OLLAMA_MODEL','qwen3.5:4b'))
+        elif providerName=='gemini':
+            apiKey=os.getenv('GEMINI_API_KEY')
+            if apiKey and (not apiKey.strip() or apiKey!=apiKey.strip()):
+                raise ValueError('Beta Gemini requires a nonempty server-side API key without surrounding whitespace')
+            if inferenceEnabled:GeminiProvider(apiKey,os.getenv('GEMINI_MODEL'))
+            elif not re.fullmatch(r'(?:models/)?gemini-[a-zA-Z0-9._-]+',os.getenv('GEMINI_MODEL','')):
+                raise ValueError('Paused Gemini still requires a valid explicit GEMINI_MODEL')
+        else:
+            raise ValueError('Beta requires an explicitly configured Ollama or Gemini provider')
+        accessMode=os.getenv('BETA_ACCESS_MODE','private')
+        if accessMode not in {'private','public'}:raise ValueError('BETA_ACCESS_MODE must be private or public')
+        codeFile=os.getenv('BETA_CODE_FILE','') if accessMode=='private' else ''
+        if accessMode=='private' and not codeFile:raise ValueError('Private beta requires a private access-code file')
         def integer(name,default,maximum):
             value=int(os.getenv(name,str(default)))
             if not 1<=value<=maximum:raise ValueError(f'Invalid {name}')
             return value
+        inputMode=os.getenv('HOSTED_INPUT_MODE','general')
+        if inputMode not in {'general','synthetic'}:raise ValueError('HOSTED_INPUT_MODE must be general or synthetic')
+        usage=UsageSettings.fromEnvironment(confirmFunding=inferenceEnabled) if usageEnabled else None
+        if usage is not None and inferenceEnabled:
+            if providerName=='gemini' and usage.requestCostCeilingMicros and not envFlag('GEMINI_PAID_SERVICE_CONFIRMED'):
+                raise ValueError('Paid Gemini service configuration must be confirmed before funded inference.')
+            if not envFlag('HOSTED_PROVIDER_ELIGIBILITY_CONFIRMED'):raise ValueError('Hosted provider/audience eligibility must be reviewed before activation.')
+
         settings=cls(True,origins,codeFile,integer('BETA_MAX_REQUEST_BYTES',262144,2097152),
             integer('BETA_REQUESTS_PER_MINUTE',60,1000),integer('BETA_INFERENCES_PER_MINUTE',4,60),
-            integer('BETA_FAILED_AUTH_PER_MINUTE',10,100),integer('BETA_MAX_REQUESTS',8,32),envFlag('BETA_TRUST_CLOUDFLARE_IP'))
-        readCodes(codeFile)  # Fail startup closed; never silently fall back to local-open mode.
+            integer('BETA_FAILED_AUTH_PER_MINUTE',10,100),integer('BETA_MAX_REQUESTS',8,32),envFlag('BETA_TRUST_CLOUDFLARE_IP'),accessMode,usage,inputMode,inferenceEnabled)
+        if accessMode=='private':readCodes(codeFile)  # Fail startup closed; never silently fall back to local-open mode.
         return settings
 
 
@@ -103,6 +137,16 @@ class BetaControl:
         self.inference=BoundedSemaphore(1)
         self.limits=WindowLimits()
         self.failedAuthLimits=WindowLimits()
+        self.hostedPolicy=HostedInputPolicy() if settings.usage and settings.inputMode=="synthetic" else None
+        self.usageLedger=UsageLedger(settings.usage,usagePolicyHash(settings.inputMode)) if settings.usage else None
+        if self.usageLedger:self.usageLedger.verify()
+
+    def beforeInference(self,requestData):
+        if not self.settings.inferenceEnabled:
+            raise HTTPException(503,'Live AI functionality is not yet activated.')
+        if self.usageLedger is not None:
+            if self.hostedPolicy:self.hostedPolicy.checkCloud(requestData)
+            self.usageLedger.reserve()
 
     def authenticate(self,authorization):
         if not authorization or len(authorization)>200 or authorization[:7].lower()!='bearer ':return None
@@ -117,6 +161,19 @@ class BetaControl:
         return identity
 
 
+class GuardedGeminiProvider(GeminiProvider):
+    def __init__(self,apiKey,model,control):
+        super().__init__(apiKey,model);self.control=control
+    def chat(self,*args,**kwargs):
+        if not self.control.inference.acquire(blocking=False):
+            raise HTTPException(503,'Beta inference capacity is busy; try again later.',headers={'Retry-After':'15'})
+        # The worker owns the slot through the cloud request and response checks.
+        try:
+            self.control.beforeInference(args[1] if len(args)>1 else kwargs.get('requestData'))
+            return super().chat(*args,**kwargs)
+        finally:self.control.inference.release()
+
+
 class GuardedOllamaProvider(OllamaProvider):
     def __init__(self,baseUrl,model,control):
         super().__init__(baseUrl,model);self.control=control
@@ -125,7 +182,9 @@ class GuardedOllamaProvider(OllamaProvider):
             raise HTTPException(503,'Beta inference capacity is busy; try again later.',headers={'Retry-After':'15'})
         # This guard is owned by the WORKER, not the HTTP task. Cancellation of
         # a waiting browser cannot release capacity before local inference ends.
-        try:return super().chat(*args,**kwargs)
+        try:
+            self.control.beforeInference(args[1] if len(args)>1 else kwargs.get('requestData'))
+            return super().chat(*args,**kwargs)
         finally:self.control.inference.release()
 
 
@@ -160,13 +219,23 @@ class BetaBoundary:
             candidate=header(scope,b'cf-connecting-ip')
             try:peer=str(ipaddress.ip_address(candidate))
             except (ValueError,TypeError):pass
-        try:identity=self.control.authenticate(header(scope,b'authorization'))
+        # Public beta has no bearer gate; identity is used only for bounded rate buckets.
+        try:identity='public:'+peer if settings.accessMode=='public' else self.control.authenticate(header(scope,b'authorization'))
         except ValueError:return await reject(send,503,'Beta access configuration unavailable.')
+        if identity is None and settings.usage is not None and path=='/api/health' and scope['method']=='GET' and not header(scope,b'authorization'):
+            # Render liveness probe: no provider/configuration/authentication claim.
+            return await JSONResponse({'status':'ok'},headers={'Cache-Control':'no-store'})(scope,receive,send)
         if identity is None:
             allowed=self.control.failedAuthLimits.admit(('failedAuth',peer),settings.failedAuthPerMinute)
             return await reject(send,401 if allowed else 429,'A valid beta access code is required.' if allowed else 'Too many attempts; try later.',not allowed)
+        # Deny before body processing, quota reservation or provider construction.
+        # Health and deterministic validation remain available while pre-launch.
+        if scope['method']=='POST' and path in inferencePaths and not settings.inferenceEnabled:
+            return await reject(send,503,'Live AI functionality is not yet activated.')
         if not self.control.limits.admit(('requests',identity),settings.requestsPerMinute):return await reject(send,429,'Beta request limit reached; try later.',True)
         if path in inferencePaths and not self.control.limits.admit(('inferences',identity),settings.inferencesPerMinute):return await reject(send,429,'Beta inference limit reached; try later.',True)
+        # Keep a global hosted/anonymous minute budget as well as per-user buckets.
+        if (settings.accessMode=='public' or settings.usage is not None) and path in inferencePaths and not self.control.limits.admit(('globalInferences','global'),settings.inferencesPerMinute):return await reject(send,429,'Beta inference limit reached; try later.',True)
         if not self.control.requests.acquire(blocking=False):return await reject(send,503,'Beta request capacity is busy; try later.',True)
         context=betaContext.set(self.control)
         started=False
@@ -186,6 +255,12 @@ class BetaBoundary:
                         content.extend(chunk)
                         if not message.get('more_body',False):break
             except TimeoutError:return await reject(send,408,'Request upload timed out.')
+            if self.control.hostedPolicy is not None and scope['method']=='POST':
+                if path=='/api/review':return await reject(send,403,'Additional model review is disabled for hosted evaluation.')
+                if path in inferencePaths|{'/api/analyze','/api/validate','/api/adaptResponse/validate'}:
+                    try:self.control.hostedPolicy.check(json.loads(content))
+                    except (ValueError,TypeError):return await reject(send,422,'Use the approved synthetic source inputs.')
+                    except HTTPException as error:return await reject(send,error.status_code,error.detail)
             used=False
             async def replay():
                 nonlocal used

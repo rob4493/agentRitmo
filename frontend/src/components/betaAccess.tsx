@@ -5,7 +5,7 @@ import {getAccessCode,setAccessCode,onAccessChange} from '../services/betaSessio
 import {isVerifiedBetaHealth} from '../services/apiConfiguration';
 
 export function BetaAccess({children}:{children:ReactNode}) {
-  const enabled=apiConfiguration.betaEnabled;
+  const enabled=apiConfiguration.betaEnabled&&apiConfiguration.accessMode!=='public';
   const [unlocked,setUnlocked]=useState(!enabled);const [mounted,setMounted]=useState(!enabled);
   const [value,setValue]=useState('');const [busy,setBusy]=useState(false);const [error,setError]=useState('');
   useEffect(()=>onAccessChange(()=>{if(!getAccessCode()&&enabled)setUnlocked(false);}),[enabled]);
@@ -19,7 +19,7 @@ export function BetaAccess({children}:{children:ReactNode}) {
     } catch(error) {setAccessCode('');setValue('');setError(error instanceof Error?error.message:'Access unavailable.');}
     finally {setBusy(false);}
   }
-  return <>{!unlocked&&<main className="betaAccess"><h1>Ritmo private beta</h1><p>Enter your individual access code. It stays only in this tab’s memory. Email submissions travel through Cloudflare to the operator’s local inference service.</p><form onSubmit={unlock}><label htmlFor="betaCode">Beta access code</label><input id="betaCode" type="password" autoComplete="off" spellCheck={false} maxLength={200} required value={value} onChange={event=>setValue(event.target.value)}/><button className="button primaryButton" disabled={busy}>{busy?'Checking access…':'Enter beta'}</button></form>{error&&<p role="alert">{error}</p>}<p>When access expires or is revoked, re-enter a valid code. Drafts remain only in this tab; reload to clear them.</p></main>}
+  return <>{!unlocked&&<main className="betaAccess"><h1>Ritmo private beta</h1><p>Enter your individual access code. It stays only in this tab’s memory. Email submissions reach the operator’s backend through the configured connection, including Cloudflare when used. Ollama inference is local; selecting Gemini sends submitted content to Google. Free-tier content may be used to improve Google’s products.</p><form onSubmit={unlock}><label htmlFor="betaCode">Beta access code</label><input id="betaCode" type="password" autoComplete="off" spellCheck={false} maxLength={200} required value={value} onChange={event=>setValue(event.target.value)}/><button className="button primaryButton" disabled={busy}>{busy?'Checking access…':'Enter beta'}</button></form>{error&&<p role="alert">{error}</p>}<p>When access expires or is revoked, re-enter a valid code. Drafts remain only in this tab; reload to clear them.</p></main>}
     {unlocked&&enabled&&<div className="betaAccessBar"><span>Private beta · human review required</span><button className="button" onClick={()=>setAccessCode('')}>Lock beta access</button></div>}
     {/* Preserve source state when access expires; hidden content is NOT a security boundary. */}
     <div hidden={!unlocked}>{mounted?children:null}</div></>;

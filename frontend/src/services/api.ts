@@ -2,7 +2,7 @@ import type {AmbiguityQuestion} from '../types/contracts';
 import {resolveApiConfiguration} from './apiConfiguration';
 import {getAccessCode,setAccessCode} from './betaSession';
 
-export const apiConfiguration=resolveApiConfiguration(import.meta.env.VITE_API_BASE_URL,import.meta.env.VITE_BETA_ENABLED,import.meta.env.DEV);
+export const apiConfiguration=resolveApiConfiguration(import.meta.env.VITE_API_BASE_URL,import.meta.env.VITE_BETA_ENABLED,import.meta.env.DEV,import.meta.env.VITE_BETA_ACCESS_MODE);
 
 export async function apiFetch(path:string,init:RequestInit={},timeoutMs=70000):Promise<Response> {
   if(!/^[A-Za-z][A-Za-z0-9/]*$/.test(path)) throw new Error('Invalid API path.');

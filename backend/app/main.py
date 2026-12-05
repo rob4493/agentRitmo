@@ -3,14 +3,15 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from .betaSecurity import BetaSettings, BetaControl, BetaBoundary, GuardedOllamaProvider, betaContext
+from .betaSecurity import BetaSettings, BetaControl, BetaBoundary, GuardedOllamaProvider, GuardedGeminiProvider, betaContext
 from .emailSchemas import EmailRequest, AnalysisResult, ImprovementResult, ValidationRequest, ValidationResult, SemanticReviewResult
 from .meaningValidator import extractFacts, validateMeaning
 from .agentWorkflow import improveEmail, ClarificationRequired
 from .semanticReview import reviewMeaning
 from .providers.mockProvider import MockProvider
 from .providers.ollamaProvider import OllamaProvider
-from .providers.modelProvider import ProviderUnavailable
+from .providers.geminiProvider import GeminiProvider
+from .providers.modelProvider import ProviderUnavailable, ProviderRateLimited
 from .readerAnalysis import ReaderRequest, ReaderResult, analyzeReader
 from .composeAdaptation import ComposeRequest, ComposeResult, ComposeValidationRequest, adaptResponse, validateAdaptedResponse
 
@@ -23,10 +24,16 @@ def getProvider():
         if control is not None:
             return GuardedOllamaProvider(os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434"), os.getenv("OLLAMA_MODEL", "qwen3.5:4b"),control)
         return OllamaProvider(os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434"), os.getenv("OLLAMA_MODEL", "qwen3.5:4b"))
+    if providerName == 'gemini':
+        control=betaContext.get()
+        args=(os.getenv('GEMINI_API_KEY'),os.getenv('GEMINI_MODEL'))
+        return GuardedGeminiProvider(*args,control) if control is not None else GeminiProvider(*args)
     raise ValueError("Unsupported provider configuration")
 
 def health():
-    return {"status": "ok", "provider": os.getenv("COMMUNICATION_PROVIDER", "mock"), "modelConnection": "notChecked", "semanticValidation": "unavailable", "betaAccessVerified": betaContext.get() is not None}
+    control=betaContext.get()
+    inferenceEnabled=control.settings.inferenceEnabled if control else True
+    return {"inferenceEnabled":inferenceEnabled,"status": "ok", "provider": os.getenv("COMMUNICATION_PROVIDER", "mock"), "modelConnection": "notChecked", "semanticValidation": "unavailable", "betaAccessVerified": betaContext.get() is not None and betaContext.get().settings.accessMode=='private', "betaAccessMode": betaContext.get().settings.accessMode if betaContext.get() is not None else 'disabled'}
 
 def analyze(request: EmailRequest):
     try:
@@ -37,7 +44,7 @@ def analyze(request: EmailRequest):
 def improve(request: EmailRequest):
     try:
         provider = getProvider()
-    except ValueError as error:
+    except (ValueError,ProviderUnavailable) as error:
         raise HTTPException(status_code=503, detail=str(error)) from error
     try:
         return improveEmail(request, provider)
@@ -45,6 +52,8 @@ def improve(request: EmailRequest):
         raise HTTPException(status_code=409, detail={"code":"clarificationRequired", "questions":[question.model_dump() for question in error.questions]}) from error
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
+    except ProviderRateLimited as error:
+        raise HTTPException(status_code=429,detail=str(error),headers={'Retry-After':'60'}) from None
     except ProviderUnavailable as error:
         raise HTTPException(status_code=503, detail=str(error)) from error
 
@@ -62,6 +71,8 @@ def composeResponse(request: ComposeRequest):
         raise HTTPException(status_code=409,detail={'code':'clarificationRequired','questions':[q.model_dump() for q in error.questions]}) from error
     except ValueError as error:
         raise HTTPException(status_code=422,detail=str(error)) from error
+    except ProviderRateLimited as error:
+        raise HTTPException(status_code=429,detail=str(error),headers={'Retry-After':'60'}) from None
     except ProviderUnavailable as error:
         raise HTTPException(status_code=503,detail=str(error)) from error
 
@@ -75,7 +86,9 @@ def validateComposeResponse(request: ComposeValidationRequest):
 def semanticReview(request: ValidationRequest):
     try:
         provider = getProvider()
-        return reviewMeaning(request, provider if isinstance(provider, OllamaProvider) else None)
+        return reviewMeaning(request, provider if isinstance(provider, (OllamaProvider,GeminiProvider)) else None)
+    except ProviderUnavailable as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
@@ -85,13 +98,15 @@ def readerAnalysis(request: ReaderRequest):
     try:
         provider = getProvider()
         return analyzeReader(request, provider)
+    except ProviderRateLimited as error:
+        raise HTTPException(status_code=429,detail=str(error),headers={'Retry-After':'60'}) from None
     except (ProviderUnavailable, ValueError) as error:
         raise HTTPException(status_code=503, detail=str(error)) from error
 
 
 def createApp(settings=None):
     settings=settings or BetaSettings.fromEnvironment()
-    application=FastAPI(title='Ritmo',description='Human-centered communication with local inference and explicit human review.',version='0.1.0',
+    application=FastAPI(title='Ritmo',description='Human-centered communication with configurable inference and explicit human review.',version='0.1.0',
         docs_url=None if settings.enabled else '/docs',redoc_url=None if settings.enabled else '/redoc',openapi_url=None if settings.enabled else '/openapi.json')
     for path,handler,model,method in [
         ('/api/health',health,None,'GET'),('/api/analyze',analyze,AnalysisResult,'POST'),
@@ -110,7 +125,7 @@ def createApp(settings=None):
             # Keep authenticated clarification questions (409) usable, but do
             # not echo internal Pydantic/provider error text in other failures.
             detail={422:'Request could not be processed. Check the submitted fields.',
-                    503:'Local AI service is unavailable or busy. Try again later.'}.get(error.status_code,error.detail)
+                    503:'AI service is unavailable or busy. Try again later.'}.get(error.status_code,error.detail)
             return JSONResponse(status_code=error.status_code,content={'detail':detail},headers=error.headers)
         control=BetaControl(settings)
         application.state.betaControl=control

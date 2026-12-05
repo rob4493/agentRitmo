@@ -4,6 +4,9 @@ from ..emailSchemas import EmailRequest, ValidationRequest, SemanticReport
 class ProviderUnavailable(Exception):
     pass
 
+class ProviderRateLimited(ProviderUnavailable):
+    pass
+
 class ModelProvider(Protocol):
     name: str
     isMock: bool

@@ -6,10 +6,15 @@
 [build.environment]
   NODE_VERSION = "22"
   VITE_BETA_ENABLED = "true"
+  VITE_BETA_ACCESS_MODE = "public"
+  VITE_INFERENCE_ENABLED = "false"
 
-# Set VITE_API_BASE_URL in Netlify's build environment, never a bearer code.
-# The browser calls the tunnel directly; no 26-second Netlify /api proxy.
-# Block preview/branch deployments from silently using production beta access.
+# Public hosted access has no code or registration gate.
+# Server-side provider eligibility and durable admission remain required.
+# Set VITE_API_BASE_URL in Netlify's build environment, never a Gemini key or bearer code.
+# The browser calls the configured Render HTTPS API directly (or a separately approved tunnel).
+# No Netlify /api proxy; VITE_API_BASE_URL must be the exact backend origin.
+# Block preview/branch deployments from silently using the production API.
 [context.deploy-preview.environment]
   VITE_API_BASE_URL = ""
 

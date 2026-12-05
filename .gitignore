@@ -92,3 +92,13 @@ AGENTS.md
 /evaluation/fixtures/*
 !/evaluation/fixtures/stagingEmail.json
 !/evaluation/fixtures/communicationScenarios.json
+
+# Private usage-ledger exports and database credentials; not schema/source files.
+.usagePrivate/
+neonExports/
+*.usage-export.json
+*.dump
+*.backup
+
+# Neon CLI project links are local operator configuration.
+.neon

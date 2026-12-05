@@ -1,7 +1,7 @@
 """Localized, bounded preservation concerns; human review remains mandatory."""
 import re
 from .emailSchemas import Finding
-from .contextualEvidence import ContextEvidence,contextualClauses,matchContextEvidence,contextualMatch,explicitEntities,contextualTokens,evidenceEntities
+from .contextualEvidence import ContextEvidence,contextualClauses,matchContextEvidence,contextualMatch,explicitEntities,contextualTokens,evidenceEntities,scopedBulletEvidence
 from .sourceInformation import recognizeSourceInformation
 from .numericalTiming import recognizeNumericalTiming
 
@@ -48,8 +48,7 @@ def negativeAction(text):
 
 def reviewContextualStatus(original,adapted):
     findings=[];outputs=contextualClauses(adapted)
-    for match in re.finditer(r'(?m)^[^\n]{1,160}:\n[ \t]*[-*][^\n]+',adapted):
-        outputs.append(ContextEvidence(match.group(),match.start(),match.end(),match.group(),match.start(),match.end()))
+    outputs.extend(scopedBulletEvidence(adapted))
     for source in contextualClauses(original):
         output=reviewMatch(source,outputs)
         if output is None or source.text==output.text:continue

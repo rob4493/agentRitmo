@@ -1,10 +1,11 @@
+import {educationalEvidenceSupported,educationalConcernKind,educationalConcernPriority} from './reviewComparison';
 import type {ReviewConcern} from './reviewPresentation';
 export interface IntentionQuestion {id:string;question:string;original:string;adapted:string;choices:string[];feedback:string[]}
 // Consume existing grounded groups only; do not infer new preservation defects.
 export function intentionQuestions(groups:ReviewConcern[],original:string,adapted:string):IntentionQuestion[] {
  const priority=['action','approval','estimate','expectation','status','sender','recipient','numbers','timing'];
- return groups.filter(g=>g.purpose==='material'&&g.original&&original.includes(g.original)&&(!g.adapted||adapted.includes(g.adapted))&&g.records.every(r=>r.unique)&&!g.incoming)
- .sort((a,b)=>{const rank=(g:ReviewConcern)=>{const i=priority.indexOf(g.records[0].topic);return i<0?priority.length:i;};return rank(a)-rank(b);})
+ return groups.filter(g=>g.purpose==='material'&&g.original&&original.includes(g.original)&&(!g.adapted||adapted.includes(g.adapted))&&g.records.every(r=>r.unique)&&!g.incoming&&(!g.adapted||educationalEvidenceSupported(original,adapted,g.original,g.adapted))&&g.records.some(r=>!['retained','uncertain'].includes(educationalConcernKind(r.finding,original,adapted))))
+ .sort((a,b)=>{const rank=(g:ReviewConcern)=>{const i=priority.indexOf(g.records[0].topic);return i<0?priority.length:i;};const importance=(g:ReviewConcern)=>Math.min(...g.records.map(r=>educationalConcernPriority(educationalConcernKind(r.finding,original,adapted))));return importance(a)-importance(b)||rank(a)-rank(b);})
  .map(g=>{
   const rawTopic=g.records[0].topic;
   const topic=rawTopic==='estimate'&&!/\bestimat(?:e|ed)\b/i.test(g.original)||rawTopic==='expectation'&&!/\bexpect(?:ed|s)?\b/i.test(g.original)?'other':rawTopic;

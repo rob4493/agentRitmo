@@ -3,7 +3,7 @@ from .emailSchemas import Finding, ValidationRequest, SemanticReviewResult
 from .providers.modelProvider import SemanticReviewer, ProviderUnavailable
 from .ambiguityChecker import unresolvedQuestions
 
-reviewLimitations = ["Optional review uses the same local model as generation; it is not independent and can repeat or miss errors.", "No findings does not establish semantic equivalence. Human review and explicit approval remain required."]
+reviewLimitations = ["Optional review uses the same configured model as generation; it is not independent and can repeat or miss errors.", "No findings does not establish semantic equivalence. Human review and explicit approval remain required."]
 
 def reviewMeaning(request: ValidationRequest, reviewer: SemanticReviewer | None) -> SemanticReviewResult:
     if unresolvedQuestions(request.originalDraft, request.clarifications, request.audience):
@@ -14,7 +14,7 @@ def reviewMeaning(request: ValidationRequest, reviewer: SemanticReviewer | None)
     try:
         report = reviewer.reviewMeaning(request)
     except ProviderUnavailable:
-        return SemanticReviewResult(reviewStatus="unavailable", elapsedMilliseconds=round((perfCounter()-started)*1000,3), limitations=reviewLimitations + ["Local model review failed, timed out or returned invalid output. Deterministic findings remain available; no fallback was used."])
+        return SemanticReviewResult(reviewStatus="unavailable", elapsedMilliseconds=round((perfCounter()-started)*1000,3), limitations=reviewLimitations + ["Model review failed, timed out or returned invalid output. Deterministic findings remain available; no fallback was used."])
     findings = []
     rejected = 0
     sourceTexts = [request.originalDraft] + [answer.answer for answer in request.clarifications]
