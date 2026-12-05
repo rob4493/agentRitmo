@@ -1,7 +1,7 @@
 import type {Finding} from '../types/contracts';
 import type {WritingStyle} from './readerState';
 import {courseGuidance} from './courseGuidance';
-import {educationalComparisons,isGenericWordingFinding} from './reviewComparison';
+import {educationalComparisons,isGenericWordingFinding,educationalEvidenceSupported,educationalConcernKind,educationalConcernPriority} from './reviewComparison';
 
 export interface EducationalLesson {
   type:'observed'|'strength'|'corrective'|'practice';
@@ -77,7 +77,7 @@ export function educationalLessons(original:string,adapted:string,style:WritingS
     lessons.push(lesson);
   };
   const material=warnings.filter(item=>!isGenericWordingFinding(item));
-  const ranked=material.map((finding,index)=>({finding,index})).sort((a,b)=>(a.finding.severity==='error'?0:1)-(b.finding.severity==='error'?0:1)||a.index-b.index);
+  const ranked=material.map((finding,index)=>({finding,index,kind:educationalConcernKind(finding,original,adapted)})).filter(item=>item.kind!=='retained'&&item.kind!=='uncertain'&&item.kind!=='conditionWording').sort((a,b)=>educationalConcernPriority(a.kind)-educationalConcernPriority(b.kind)||(a.finding.severity==='error'?0:1)-(b.finding.severity==='error'?0:1)||a.index-b.index);
   const observe=(a:string,b:string,title:string,bullet:number,why:string,apply:string)=>{
     if(!(a===b?positions(original,a).length===1&&positions(adapted,b).length===1&&a.length<=400:usablePair(original,adapted,a,b)))return;
     const start=original.indexOf(a),end=start+a.length,out=adapted.indexOf(b);
@@ -146,7 +146,7 @@ export function educationalLessons(original:string,adapted:string,style:WritingS
   // Never endorse a passage implicated by a current material concern.
   const strengths:Record<WritingStyle,{pattern:RegExp;title:string;bullet:number;why:string;apply:string}>={
     Analytical:{pattern:/\b(?:because|based on)\s+\S|\b(?:assumes?|depends? on|is conditional on|is contingent on)\s+(?:that\s+)?\S/i,title:'Connect a conclusion to its reasoning',bullet:5,why:'Your original wording makes a reason, assumption or dependency explicit. A reader who prefers Analytical communication may find that connection useful when evaluating your conclusion.',apply:'In your next email, place the relevant reason beside the conclusion it supports.'},
-    Amiable:{pattern:/\b(?:I|we) (?:appreciate|understand)\b|\b(?:I|we) (?:can|could) (?:help|assist|support)\b/i,title:'Make consideration explicit',bullet:4,why:'Your original wording explicitly acknowledges the reader or offers help. That can make a reply more approachable for someone who prefers Amiable communication.',apply:'Next time, acknowledge a specific contribution or offer help you actually intend to give.'},
+    Amiable:{pattern:/\b(?:I|we) (?:appreciate|understand)\b|\b(?:I|we) (?:can|could) (?:help|assist|support)\b|\b(?:raised|reported|mentioned|shared)\b[^.!?]{0,100}\b(?:concerns|difficult|challenges)\b/i,title:'Make consideration explicit',bullet:4,why:'Your original wording acknowledges a concern or contribution, or offers help. That can make a reply more approachable for someone who prefers Amiable communication.',apply:'Next time, acknowledge a specific contribution or offer help you actually intend to give.'},
     Driver:{pattern:/\b(?:I|we) recommend\b|\bplease (?:approve|decide|choose|select)\b/i,title:'Make the decision point easy to find',bullet:4,why:'Your original wording states a recommendation or decision request explicitly. A reader who prefers Driver communication may find it easier to identify the next decision.',apply:'In your next email, state the decision you need, then give the details that support it.'},
     Expressive:{pattern:/\b(?:our vision|our goal|our aim|we aim|imagine|picture)\b/i,title:'Give the reader a picture of the idea',bullet:3,why:'Your original wording offers a framing idea. For someone who prefers Expressive communication, that may provide an inviting entry point into the details.',apply:'Next time, introduce the idea you want the reader to picture before explaining its details.'},
   };
@@ -157,6 +157,7 @@ export function educationalLessons(original:string,adapted:string,style:WritingS
   for(const [origin,text] of [['original',original],['adapted',adapted]] as const) {
     for(const match of text.matchAll(/[^.!?\n]+(?:[.!?](?=\s|$)|$)/g)) {
       const quote=match[0].trim();
+      if(style==='Amiable'&&/\b(?:nobody|no one|no|not|never)\b/i.test(quote))continue;
       if(quote.length>280||(quote.match(/\p{L}+/gu)||[]).length<4||!strength.pattern.test(quote)||positions(text,quote).length!==1)continue;
       const start=text.indexOf(quote);
       const affected=material.some(f=>{
@@ -169,17 +170,18 @@ export function educationalLessons(original:string,adapted:string,style:WritingS
     }
     if(lessons.some(lesson=>lesson.type==='strength'))break;
   }
-  for(const {finding} of ranked) {
+  for(const {finding,kind} of ranked) {
     const a=finding.sourceEvidence,b=finding.generatedText;
-    const principle=correctivePrinciple(style,finding);
-    if(!principle||!usablePair(original,adapted,a,b))continue;
+    const principle=correctivePrinciple(style,kind==='commitment'?{...finding,category:'commitmentStrengthChanged'}:finding);
+    if(!principle||!usablePair(original,adapted,a,b)||!educationalEvidenceSupported(original,adapted,a,b))continue;
     add({type:'corrective',title:principle.title,original:a,adapted:b,courseBullet:courseGuidance(style)[principle.bullet],why:principle.why,apply:principle.apply,note:'A potential concern, not praise for the adaptation. Check the information below before using the response.'});
   }
-  // Prefer locally retained-word structure over looser named-label structure;
-  // both outrank warning-derived teaching. This ranks teaching evidence, not
+  // Prioritize grounded condition/commitment concerns, then retained structure
+  // and other supported teaching. This ranks educational relevance, not
   // preservation accuracy, warning severity or communication-style confidence.
   const retained=(lesson:EducationalLesson)=>lesson.original!==null&&lesson.adapted!==null&&lesson.original.replace(/(^|\n)\s*[-*•]\s+/g,'$1').replace(/\s+/g,' ')===lesson.adapted.replace(/(^|\n)\s*[-*•]\s+/g,'$1').replace(/\s+/g,' ');
-  lessons.sort((a,b)=>(a.type==='observed'?0:a.type==='corrective'?1:2)-(b.type==='observed'?0:b.type==='corrective'?1:2)||(a.type==='observed'&&b.type==='observed'?Number(retained(b))-Number(retained(a)):0));
+  const lessonRank=(lesson:EducationalLesson)=>lesson.type==='corrective'&&ranked.some(item=>educationalConcernPriority(item.kind)===0&&item.finding.sourceEvidence===lesson.original&&item.finding.generatedText===lesson.adapted)?-1:lesson.type==='observed'?0:lesson.type==='corrective'?1:2;
+  lessons.sort((a,b)=>lessonRank(a)-lessonRank(b)||(a.type==='observed'&&b.type==='observed'?Number(retained(b))-Number(retained(a)):0));
   return lessons.length?lessons.slice(0,2):[practiceLesson(style)];
 }
 

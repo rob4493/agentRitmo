@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "purpose": "Approved synthetic cloud-request inputs only; no model output or private evaluation results.",
+  "readerEmails": [
+    "Subject: Project Atlas pilot clarification\nHi Morgan,\nPlease provide the number of participants who started and completed the pilot, including the completion-rate calculation.\nWhich issues remain unresolved, and why are the findings still preliminary?\nPlease explain the review dependency and identify the proposed date for the final report.\nThanks,\nTaylor",
+    "Subject: Checking in on the team\nHi Morgan,\nI know the new work schedule may be difficult for some people, and I appreciate the care you have shown the team.\nPlease let me know how the evening shifts are affecting people so we can understand their concerns.\nI would welcome a considerate discussion at the team check-in; nobody should feel that their concerns are being ignored.\nThanks,\nTaylor",
+    "Subject: Vendor recommendation\nHi Morgan,\nRecommend the vendor that best meets the event requirements.\nInclude the necessary cost and equipment details so I can make the decision.\nState what approval is needed before booking and when you can provide the complete quote.\nThanks,\nTaylor",
+    "Subject: Innovation showcase ideas\nHi Morgan,\nImagine an opening display that brings our team projects to life!\nI would love to explore creative ways visitors could discover the work and try the ideas for themselves.\nShare your vision and the possibilities we could develop, while keeping approvals and open questions clear.\nThanks,\nTaylor",
+    "The test report lists 12 failures out of 400 runs, compared with 5 last month. Please verify whether the sample conditions match before we compare rates. I know the extra checks create pressure for the team; I can help with the review so nobody has to manage it alone.",
+    "Thanks, see you tomorrow."
+  ],
+  "responses": [
+    {
+      "id": "atlas",
+      "originalDraft": "Subject: Re: Project Atlas \u2014 Pilot Results and Data Verification\nHi Taylor,\nThanks for checking in!\nWe had 40 people start the pilot, and 32 finished, so that's an 80% completion rate (32 out of 40).\nThere are still two issues we're working on: a dashboard export bug and some delayed notifications. We're treating the results as preliminary until those issues have been reviewed.\nI'm planning to send the final report on Friday, December 4, 2026.\nHope this helps!\nBest,\nMorgan",
+      "receivedEmail": "Subject: Project Atlas pilot clarification\nHi Morgan,\nPlease provide the number of participants who started and completed the pilot, including the completion-rate calculation.\nWhich issues remain unresolved, and why are the findings still preliminary?\nPlease explain the review dependency and identify the proposed date for the final report.\nThanks,\nTaylor"
+    },
+    {
+      "id": "schedule",
+      "originalDraft": "Subject: Re: Checking In on Our Team\nHi Taylor,\nThanks for reaching out.\nThe new schedule started last Monday. Two team members mentioned that the evening shifts have been difficult for them.\nWe haven't agreed on any schedule changes yet. I'll bring up their concerns during Thursday's team check-in so we can discuss the situation.\nI'm planning to share an update with everyone after the meeting.\nThanks,\nMorgan",
+      "receivedEmail": "Subject: Checking in on the team\nHi Morgan,\nI know the new work schedule may be difficult for some people, and I appreciate the care you have shown the team.\nPlease let me know how the evening shifts are affecting people so we can understand their concerns.\nI would welcome a considerate discussion at the team check-in; nobody should feel that their concerns are being ignored.\nThanks,\nTaylor"
+    },
+    {
+      "id": "vendor",
+      "originalDraft": "Subject: Re: Vendor Decision Required\nHi Taylor,\nI looked over both vendor options and think Northstar Events would be the better choice.\nNorthstar's estimated cost is $4,800, compared with $5,200 for Summit Planning. Northstar can also provide the equipment and setup we need for the event.\nI haven't booked anything yet because I wanted to get your approval first.\nI can send you the complete quote by Thursday at 3:00 PM if you'd like to review it.\nThanks,\nMorgan",
+      "receivedEmail": "Subject: Vendor recommendation\nHi Morgan,\nRecommend the vendor that best meets the event requirements.\nInclude the necessary cost and equipment details so I can make the decision.\nState what approval is needed before booking and when you can provide the complete quote.\nThanks,\nTaylor"
+    },
+    {
+      "id": "showcase",
+      "originalDraft": "Subject: Re: Bringing Our Innovation Showcase to Life\nHi Taylor,\nI have three ideas for the opening display.\nFirst, we could create a welcome wall with photos of our team's projects.\nSecond, we could show a short video featuring three team members talking about their work.\nThird, we could set up a table with two interactive prototypes for visitors to try.\nThe communications team has approved the project photos, but the video still needs review.\nWe haven't confirmed the venue layout, so I can't say where the displays will go yet.\nI can share a draft concept on Friday for your feedback.\nThanks,\nMorgan",
+      "receivedEmail": "Subject: Innovation showcase ideas\nHi Morgan,\nImagine an opening display that brings our team projects to life!\nI would love to explore creative ways visitors could discover the work and try the ideas for themselves.\nShare your vision and the possibilities we could develop, while keeping approvals and open questions clear.\nThanks,\nTaylor"
+    }
+  ]
+}

@@ -102,7 +102,7 @@ it('teaches the actual named supplier comparison before a condition correction',
  const frozen=JSON.stringify(checks);const lessons=educationalLessons(supplierOriginal,supplierAdapted,'Driver',checks);
  expect(lessons[0].title).toBe('Compare named alternatives clearly');expect(lessons[0].type).toBe('observed');expect(lessons[0].courseBullet).toBe('Provide options to make the decision easy');
  expect(lessons[0].original).toContain('TaskFlow');expect(lessons[0].adapted).toContain('ProjectHub');expect(lessons[0].note).toContain('Presentation only');
- expect(lessons[1].title).toBe('Keep the intended condition');expect(lessons[1].why).not.toContain('obligation');expect(JSON.stringify(checks)).toBe(frozen);
+ expect(lessons.some(item=>item.title==='Keep the intended condition')).toBe(false);expect(JSON.stringify(checks)).toBe(frozen);
  for(const lesson of lessons){expect(supplierOriginal).toContain(lesson.original);expect(supplierAdapted).toContain(lesson.adapted);expect(lessonExplanation(lesson).split(/\s+/).length).toBeLessThanOrEqual(50);}
 });
 it.each(['Driver','Analytical'] as const)('recognizes unfamiliar named alternatives for %s',style=>{
@@ -132,10 +132,10 @@ it('prefers a retained recommendation over a less certain comparison explanation
  const b=recommendation+'\n\n- Alder: $80.\n- Linden: $90.\n\nAlder costs $80. Linden costs $90.';
  expect(educationalLessons(a,b,'Driver')[0].title).toBe('Bring the existing recommendation forward');
 });
-it.each(['Driver','Amiable','Expressive','Analytical'] as const)('grounds a condition correction without inventing an obligation for %s',style=>{
+it.each(['Driver','Amiable','Expressive','Analytical'] as const)('uses neutral practice instead of grading rephrased conditions for %s',style=>{
  const a='I can arrange a visit if you are interested.',b='I can arrange a visit if needed.';
  const [lesson]=educationalLessons(a,b,style,[warning(a,b,'conditionChanged')]);
- expect(lesson.title).toBe('Keep the intended condition');expect(lesson.original).toBe(a);expect(lesson.adapted).toBe(b);expect(lessonExplanation(lesson)).not.toMatch(/obligation|promise/);expect(lessonExplanation(lesson).split(/\s+/).length).toBeLessThanOrEqual(50);
+ expect(lesson.type).toBe('practice');expect(lesson.original).toBe(null);expect(lesson.adapted).toBe(null);expect(lessonExplanation(lesson)).not.toMatch(/obligation|promise/);expect(lessonExplanation(lesson).split(/\s+/).length).toBeLessThanOrEqual(50);
 });
 it('does not manufacture a condition lesson from a mismatched category',()=>{
  expect(educationalLessons('I can send the invoice.','I will send the invoice.','Driver',[warning('I can send the invoice.','I will send the invoice.','conditionChanged')])[0].type).toBe('practice');

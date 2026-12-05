@@ -10,6 +10,7 @@ contextStop=set('the a an i we you he she they it please hi hello dear thanks th
 contextStop.update({'approve','confirm','resolve','complete','book'})
 contextStop.update({'excellent','outstanding','impressive','wonderful','great','attached','attachment','attachments','included','inclusion'})
 nameStop=contextStop|set('Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December Equipment Send Review Confirm Discuss Provide Share We I You The Please PM AM UTC GMT'.lower().split())
+nameStop.update({'first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'})
 nameStop.update(smallNumbers);nameStop.update(tensNumbers)
 nameStop.update({'both','excellent','great','wonderful','outstanding','impressive','if','once','after'})
 wordAliases={'sent':'send','sending':'send','sharing':'share','shared':'share','provided':'provide','providing':'provide','reviewed':'review','reviewing':'review','booking':'book','booked':'book','approved':'approve','approval':'approve','confirmed':'confirm','confirmation':'confirm','costs':'cost','finished':'complete','completed':'complete','completion':'complete','planned':'plan','planning':'plan','arrangements':'arrangement'}
@@ -180,11 +181,21 @@ def matchContextEvidences(source,candidates):
     return selected
 
 
+def scopedBulletEvidence(text):
+    """Keep a heading and its complete bullet run as one exact source span.
+
+    A heading qualifies all following bullets, not merely the first one. Stop
+    at a non-bullet line or paragraph boundary; never invent stitched quotes.
+    """
+    pattern=r'(?m)^[^\n]{1,160}:\r?\n[ \t]*(?:[-*•]\s+|\d+[.)]\s+)[^\n]+(?:\r?\n[ \t]*(?:[-*•]\s+|\d+[.)]\s+)[^\n]+)*'
+    return [ContextEvidence(m.group(),m.start(),m.end(),m.group(),m.start(),m.end(),None,text) for m in re.finditer(pattern,text)]
+
+
 def matchContextEvidence(source,candidates):
     exact=[item for item in candidates if item.text==source.text and (not evidenceEntities(source) or not evidenceEntities(item) or evidenceEntities(source)==evidenceEntities(item))]
     if len(exact)==1:return exact[0]
     if len(exact)>1:return None
-    scoped=[item for item in candidates if re.match(r'^[^\n]{1,160}:\n[ \t]*[-*]',item.text)]
+    scoped=[item for item in candidates if re.match(r'^[^\n]{1,160}:\r?\n[ \t]*(?:[-*•]|\d+[.)])',item.text)]
     index=contextualMatch(source.text,[item.text for item in scoped])
     if index is not None:return scoped[index]
     selected=matchContextEvidences(source,candidates)

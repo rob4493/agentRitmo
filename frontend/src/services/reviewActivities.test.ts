@@ -38,3 +38,51 @@ it.each(['Analytical','Amiable','Driver','Expressive'] as WritingStyle[])('provi
  for(const activity of activities)expect(courseGuidance(style)).toContain(activity.courseBullet);
  expect(build('I can send the report.','I will send the report.',style).length).toBeLessThanOrEqual(3);
 });
+
+const offerCases=[
+ {source:'I can prepare the report.',offer:true},
+ {source:"I can't prepare the report.",offer:false},
+ {source:'I can’t prepare the report.',offer:false},
+ {source:'I cannot prepare the report.',offer:false},
+ {source:'I can prepare the report if management agrees.',offer:true},
+ {source:"I can't prepare the report unless management agrees.",offer:false},
+ {source:'I could prepare the report.',offer:false},
+ {source:"I couldn't prepare the report.",offer:false},
+ {source:'I couldn’t prepare the report.',offer:false},
+ {source:'I can not prepare the report.',offer:false},
+ {source:'I can never prepare the report.',offer:false},
+ {source:'I can no longer prepare the report.',offer:false},
+];
+for(const style of ['Analytical','Amiable','Driver','Expressive'] as WritingStyle[]) {
+ it.each(offerCases)(`preserves polarity and conditions for ${style}: $source`,({source,offer})=>{
+  const activities=reviewActivities(source,source,style,educationalLessons(source,source,style)[0],[]);
+  const wording=activities.find(item=>item.id==='wording');
+  if(offer) {
+   expect(wording).toBeDefined();expect(wording!.example).toBe('Original: '+source);
+   expect(wording!.choices).toEqual([source.replace('I can','I will'),source.replace('I can',"I'd be happy to")]);
+   expect(wording!.answer).toBe(1);expect(wording!.feedback[0]).toContain('commitment');
+   if(source.includes('if management agrees'))expect(wording!.choices.every(choice=>choice.endsWith('if management agrees.'))).toBe(true);
+  } else {
+   expect(wording).toBeUndefined();
+   expect(activities.some(item=>item.id==='organizationPractice')).toBe(true);
+   expect(activities.every(item=>item.practice)).toBe(true);
+   expect(activities.every(item=>!item.example.startsWith('Original:'))).toBe(true);
+  }
+  expect(activities.length).toBeLessThanOrEqual(3);
+  for(const item of activities) {
+   expect(item.choices.join(' ')).not.toMatch(/will['’]t|happy to['’]t/);
+   expect(item.feedback).toHaveLength(item.choices.length);
+   expect(courseGuidance(style)).toContain(item.courseBullet);
+  }
+ });
+ it('does not turn a negated modal into a graded positive-commitment distinction for '+style,()=>{
+  const activities=build('I could not prepare the report.','I will not prepare the report.',style);
+  expect(activities.some(item=>item.type==='difference')).toBe(false);
+ });
+ it('skips a negative sentence and uses a subsequent affirmative offer for '+style,()=>{
+  const source="I can't prepare the report. I can send the figures if management agrees.";
+  const wording=reviewActivities(source,source,style,educationalLessons(source,source,style)[0],[]).find(item=>item.id==='wording')!;
+  expect(wording.example).toBe('Original: I can send the figures if management agrees.');
+  expect(wording.choices[1]).toBe("I'd be happy to send the figures if management agrees.");
+ });
+}

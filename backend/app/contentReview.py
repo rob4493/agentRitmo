@@ -2,7 +2,7 @@
 import re
 from .emailSchemas import AnalysisResult, Finding
 from .factExtractor import extractFacts
-from .contextualEvidence import contextualMatch,contextualClauses,ContextEvidence,matchContextEvidence
+from .contextualEvidence import contextualMatch,contextualClauses,ContextEvidence,matchContextEvidence,scopedBulletEvidence
 from .contextualPreservation import reviewContextualStatus,reviewContextualCommitments,reviewContextualConditions,reviewUnsupportedClaims
 from .sourceInformation import recognizeSourceInformation
 
@@ -42,7 +42,7 @@ def actionKinds(passage: str) -> set[str]:
 def reviewContent(analysis: AnalysisResult, improvedDraft: str) -> list[Finding]:
     findings = []
     # A status header can qualify the following bullet. Keep the contiguous quotation as evidence.
-    scoped = [match.group() for match in re.finditer(r"(?m)^[^\n]{1,160}:\n[ \t]*[-*][^\n]+", improvedDraft)]
+    scoped = [item.text for item in scopedBulletEvidence(improvedDraft)]
     candidates = scoped + [fact.sourcePassage for fact in extractFacts(improvedDraft).facts]
     sourceFacts = analysis.facts + [fact for fact in analysis.confirmedContext if fact.evidenceSource == "clarification"]
     outputMatcher = PassageMatcher(candidates)

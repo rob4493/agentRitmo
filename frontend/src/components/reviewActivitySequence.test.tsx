@@ -18,3 +18,25 @@ it('shows one activity, keeps independent answers and gives explanatory ungraded
  expect(render().find(e=>e.props.role==='status')?.props.children).toBe('Intention is unresolved.');
  expect(local.answers.one).toBe(1);expect(render().filter(e=>e.type==='button').every(e=>e.props.type==='button')).toBe(true);
 });
+
+
+it('requires an explicit restore click after the ungraded intention answer',async()=>{
+ const {meaningResolutions,resolutionActivity}=await import('../services/meaningResolution');
+ const a='I can send the report.',b='I will send the report.';
+ const issue=meaningResolutions(a,b,[{category:'commitmentStrengthChanged',severity:'warning',reviewMethod:'deterministic',sourceEvidence:a,generatedText:b,explanation:'Potential change',suggestedAction:'Review'}])[0];
+ const onRestore=vi.fn(),onIntentionChoice=vi.fn();
+ local.index=0;local.answers={};local.setAnswers.mockClear();
+ function show(){local.count=0;return nodes(ReviewActivitySequence({activities:[resolutionActivity(issue,'Driver')],resolutions:[issue],onRestore,onIntentionChoice}));}
+ let tree=show();expect(tree.some(e=>e.props.children==='Use original wording and revalidate')).toBe(false);
+ tree.filter(e=>e.type==='button')[0].props.onClick();local.answers=local.setAnswers.mock.calls[0][0]({});
+ expect(onIntentionChoice).toHaveBeenCalledTimes(1);expect(onRestore).not.toHaveBeenCalled();
+ tree=show();tree.find(e=>e.props.children==='Use original wording and revalidate')!.props.onClick();
+ expect(onRestore).toHaveBeenCalledWith(issue);
+});
+it('does not offer restoration for unresolved or changed intentions',async()=>{
+ const {meaningResolutions,resolutionActivity}=await import('../services/meaningResolution');
+ const a='I can send the report.',b='I will send the report.';
+ const issue=meaningResolutions(a,b,[{category:'commitmentStrengthChanged',severity:'warning',reviewMethod:'deterministic',sourceEvidence:a,generatedText:b,explanation:'Potential change',suggestedAction:'Review'}])[0];
+ const activity=resolutionActivity(issue,'Analytical');local.index=0;
+ for(const answer of [1,2]){local.answers={[activity.id]:answer};local.count=0;const tree=nodes(ReviewActivitySequence({activities:[activity],resolutions:[issue],onRestore:vi.fn(),onEditSource:vi.fn()}));expect(tree.some(e=>e.props.children==='Use original wording and revalidate')).toBe(false);}
+});

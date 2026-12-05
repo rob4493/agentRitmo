@@ -13,10 +13,10 @@ it('does not unlock beta from an unauthenticated development health response',()
 });
 
 describe('beta API configuration',()=>{
-  it('uses relative requests in unchanged local development',()=>expect(resolveApiConfiguration(undefined,undefined,true)).toEqual({baseUrl:'',betaEnabled:false}));
+  it('uses relative requests in unchanged local development',()=>expect(resolveApiConfiguration(undefined,undefined,true)).toEqual({baseUrl:'',betaEnabled:false,accessMode:'private'}));
   it('requires HTTPS API origin for production beta',()=>{
     expect(()=>resolveApiConfiguration(undefined,'true',false)).toThrow('requires');
-    expect(resolveApiConfiguration('https://api.example.test/','true',false)).toEqual({baseUrl:'https://api.example.test',betaEnabled:true});
+    expect(resolveApiConfiguration('https://api.example.test/','true',false)).toEqual({baseUrl:'https://api.example.test',betaEnabled:true,accessMode:'private'});
   });
   it.each(['http://api.example.test','https://api.example.test/api','https://api.example.test/?code=bad','https://api.example.test/#fragment','https://user:placeholder@api.example.test','//api.example.test'])('rejects unsafe API configuration %s',value=>expect(()=>resolveApiConfiguration(value,'true',false)).toThrow());
   it('rejects a misspelled beta toggle',()=>expect(()=>resolveApiConfiguration('','yes',false)).toThrow());
@@ -54,4 +54,31 @@ it('bounds health request waiting',async()=>{
 
 it('rejects attempts to substitute an arbitrary API destination',async()=>{
   await expect(apiFetch('https://evil.example')).rejects.toThrow('Invalid API path');
+});
+
+
+it.each(['ollama','gemini'])('accepts authenticated beta health only for supported provider %s',provider=>{
+  expect(isVerifiedBetaHealth({status:'ok',provider,betaAccessVerified:true})).toBe(true);
+  for(const betaAccessVerified of [false,undefined,'true',1]) expect(isVerifiedBetaHealth({status:'ok',provider,betaAccessVerified})).toBe(false);
+  expect(isVerifiedBetaHealth({status:'error',provider,betaAccessVerified:true})).toBe(false);
+});
+it.each([null,{},[],{status:'ok',provider:'unknown',betaAccessVerified:true},{status:'ok',provider:'Gemini',betaAccessVerified:true}])('rejects malformed or unsupported beta health %#',health=>expect(isVerifiedBetaHealth(health)).toBe(false));
+
+
+it('requires explicit public access configuration without disabling beta transport protections',()=>{
+ expect(resolveApiConfiguration('https://api.example.test','true',false,'public')).toEqual({baseUrl:'https://api.example.test',betaEnabled:true,accessMode:'public'});
+ expect(()=>resolveApiConfiguration('https://api.example.test','true',false,'publc')).toThrow('VITE_BETA_ACCESS_MODE');
+ expect(()=>resolveApiConfiguration(undefined,'true',false,'public')).toThrow('requires');
+});
+
+
+it.each([429,503])('shows a safe pause message without retries and can recover (%s)',async status=>{
+  const fetchMock=vi.fn()
+    .mockResolvedValueOnce({ok:false,status,json:async()=>({detail:'AI generation is temporarily paused. You can keep editing.'})})
+    .mockResolvedValueOnce({ok:true,status:200,json:async()=>({ready:true})});
+  vi.stubGlobal('fetch',fetchMock);
+  await expect(postJson('readerAnalysis',{receivedEmail:'Synthetic only'})).rejects.toThrow('temporarily paused');
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  await expect(postJson('readerAnalysis',{receivedEmail:'Synthetic only'})).resolves.toEqual({ready:true});
+  expect(fetchMock).toHaveBeenCalledTimes(2);
 });

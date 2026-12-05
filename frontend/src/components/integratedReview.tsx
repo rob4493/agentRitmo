@@ -1,3 +1,4 @@
+import {meaningResolutions,withResolutionActivity,type MeaningResolution} from '../services/meaningResolution';
 import type {ReactNode} from 'react';
 import type {ImprovementResult,ValidationResult} from '../types/contracts';
 import type {WritingStyle} from '../services/readerState';
@@ -23,7 +24,7 @@ function Lesson({lesson}:{lesson:EducationalLesson}) {
     {lesson.type==='observed'&&lesson.note.startsWith('Presentation only')&&<p className="fieldHint">Presentation only: a concern affects this wording. See Final review.</p>}
   </article>;
 }
-export function IntegratedReview({originalDraft,improvedDraft,validation,result,preservationWarnings,actions,targetStyle=null,receivedEmail='',reviewRevision=0}:{originalDraft:string;improvedDraft:string;validation:ValidationResult|null;result:ImprovementResult;preservationWarnings:string[];actions:ReactNode;targetStyle?:WritingStyle|null;receivedEmail?:string;reviewRevision?:number}) {
+export function IntegratedReview({originalDraft,improvedDraft,validation,result,preservationWarnings,actions,targetStyle=null,receivedEmail='',reviewRevision=0,onRestoreMeaning,onIntentionChoice,onEditSource,resolutionBusy=false,intentionNeedsSource=false}:{originalDraft:string;improvedDraft:string;validation:ValidationResult|null;result:ImprovementResult;preservationWarnings:string[];actions:ReactNode;targetStyle?:WritingStyle|null;receivedEmail?:string;reviewRevision?:number;onRestoreMeaning?:(item:MeaningResolution)=>void;onIntentionChoice?:(passage:string,choice:number)=>void;onEditSource?:()=>void;resolutionBusy?:boolean;intentionNeedsSource?:boolean}) {
   const guidance=communicationStyles.find(style=>style.name===targetStyle);
   const lessons=educationalLessons(originalDraft,improvedDraft,targetStyle,validation?.findings||[],Boolean(validation)&&!result.isMock);
   const presentation=reviewPresentation(validation?.findings||[],originalDraft,improvedDraft,receivedEmail);
@@ -35,7 +36,8 @@ export function IntegratedReview({originalDraft,improvedDraft,validation,result,
     const item=finalSummary.get(key)||{title:group.title,instruction:group.instruction,examples:new Map()};
     item.examples.set(JSON.stringify([group.original,group.adapted]),{original:group.original,adapted:group.adapted});finalSummary.set(key,item);
   }
-  const activities=reviewActivities(originalDraft,improvedDraft,targetStyle,lessons[0],validation&&!result.isMock?presentation.material:[]);
+  const resolutions=validation&&!result.isMock?meaningResolutions(originalDraft,improvedDraft,validation.findings):[];
+  const activities=withResolutionActivity(reviewActivities(originalDraft,improvedDraft,targetStyle,lessons[0],validation&&!result.isMock?presentation.material:[]),resolutions,targetStyle);
   // The API repeats finding explanations in preservationWarnings. Render each concern once;
   // Full structured findings remain in validation/API data for developer inspection;
   // the normal Review never renders raw technical diagnostics.
@@ -47,10 +49,10 @@ export function IntegratedReview({originalDraft,improvedDraft,validation,result,
       {!validation&&<p>You edited the response. Revalidate to refresh personalized lessons.</p>}
       {originalDraft===improvedDraft&&validation&&<p>Your original wording was retained. It may already suit your reader; style fit still needs your review.</p>}
       {lessons[0]&&<Lesson key={JSON.stringify([originalDraft,improvedDraft,targetStyle,validation,result.isMock])} lesson={lessons[0]}/>}
-      <ReviewActivitySequence key={JSON.stringify([reviewRevision,originalDraft,improvedDraft,receivedEmail,targetStyle,validation,result])} activities={activities}/>
+      <ReviewActivitySequence key={JSON.stringify([reviewRevision,originalDraft,improvedDraft,receivedEmail,targetStyle,validation,result])} activities={activities} resolutions={resolutions} onRestore={onRestoreMeaning} disabled={resolutionBusy} onEditSource={onEditSource} onIntentionChoice={(activity,choice)=>{const item=resolutions.find(r=>r.id===activity.concernId);const passage=item?.original||activity.example;if(originalDraft.includes(passage))onIntentionChoice?.(passage,choice);}}/>
       {result.isMock&&<p className="fieldHint">Spacing demonstration only; no AI style adaptation was performed.</p>}
     </section>
-    <section className="learningSection" aria-labelledby="preservationTitle"><h3 id="preservationTitle">Final review</h3>{!validation?<p role="status">Previous checks and approval are invalid. Revalidate before approving.</p>:<>
+    <section className="learningSection" aria-labelledby="preservationTitle"><h3 id="preservationTitle">Final review</h3>{resolutions.length>0&&<p role="status">Resolve {resolutions.length} identified meaning {resolutions.length===1?'change':'changes'} before approval. Restore the source wording or edit and revalidate; answering alone does not resolve a change.</p>}{intentionNeedsSource&&<p role="status">Write the changed intention in the corresponding original passage before revalidating. Keep surrounding source text unchanged during this resolution.</p>}{!validation?<p role="status">Previous checks and approval are invalid. Revalidate before approving.</p>:<>
       {presentation.material.length>0&&<ul className="finalConcerns">{[...finalSummary.entries()].map(([key,group])=><li key={key}><strong>{group.title}.</strong> {group.instruction}{group.examples.size>1&&<details><summary>Review {group.examples.size} affected passages</summary>{[...group.examples.entries()].map(([id,example])=><p key={id}>Original: <q>{example.original}</q>{example.adapted&&<> · Adapted: <q>{example.adapted}</q></>}</p>)}</details>}</li>)}</ul>}
       {presentation.uncertain.length>0&&<p>Some checks could not reliably associate {uncertainTopics(presentation.uncertain)}. Review these aspects of the full response; this does not establish an error.</p>}
       {!presentation.material.length&&!presentation.uncertain.length&&<p>No targeted material concern was identified. Review the full response; automated checks can miss meaning changes.</p>}

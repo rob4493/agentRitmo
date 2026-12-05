@@ -20,5 +20,5 @@ export function ServiceStatus() {
     return ()=>controller.abort();
   },[refreshId]);
   const status=describeBackend(health);
-  return <button className={`serviceStatus ${!checking&&!health?'isUnavailable':''}`} disabled={checking} onClick={()=>setRefreshId(value=>value+1)} title="Refresh local backend status. Model readiness is checked only when inference is requested." aria-label={checking?'Checking backend status':`Refresh backend status. ${status.label}. ${status.detail}`}><span className={`statusDot ${checking?'isChecking':''}`}/><span><strong>{checking?'Checking backend…':status.label}</strong><small>{checking?'Local service status':status.detail}</small></span><WorkspaceIcon name="refresh"/></button>;
+  return <button className={`serviceStatus ${!checking&&!health?'isUnavailable':''}`} disabled={checking} onClick={()=>setRefreshId(value=>value+1)} title="Refresh backend status. Model readiness is checked only when inference is requested." aria-label={checking?'Checking backend status':`Refresh backend status. ${status.label}. ${status.detail}`}><span className={`statusDot ${checking?'isChecking':''}`}/><span><strong>{checking?'Checking backend…':status.label}</strong><small>{checking?'Service status':status.detail}</small></span><WorkspaceIcon name="refresh"/></button>;
 }

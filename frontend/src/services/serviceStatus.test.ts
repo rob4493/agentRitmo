@@ -15,3 +15,15 @@ test('missing or failed health is unavailable, never an available service',()=>{
   expect(describeBackend(null).label).toBe('Backend unavailable');
   expect(describeBackend({status:'error',provider:'ollama',modelConnection:'notChecked',semanticValidation:'unavailable'}).label).toBe('Backend unavailable');
 });
+
+test('identifies explicitly configured cloud inference without claiming readiness',()=>{
+ const status=describeBackend({status:'ok',provider:'gemini',modelConnection:'notChecked',semanticValidation:'unavailable'});
+ expect(status.detail).toContain('Cloud processing');expect(status.detail).toContain('readiness not checked');
+});
+
+
+test('paused hosted health stays available without claiming live AI',()=>{
+ const status=describeBackend({status:'ok',provider:'gemini',modelConnection:'notChecked',semanticValidation:'unavailable',inferenceEnabled:false});
+ expect(status.label).toBe('Backend available');
+ expect(status.detail).toBe('Live AI functionality is not yet activated.');
+});

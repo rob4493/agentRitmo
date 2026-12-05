@@ -1,0 +1,1439 @@
+{
+  "syntheticOnly": true,
+  "cases": [
+    {
+      "arm": "baseline",
+      "style": "Analytical",
+      "id": "baseline-atlas",
+      "originalDraft": "Subject: Re: Project Atlas \u2014 Pilot Results and Data Verification\nHi Taylor,\nThanks for checking in!\nWe had 40 people start the pilot, and 32 finished, so that's an 80% completion rate (32 out of 40).\nThere are still two issues we're working on: a dashboard export bug and some delayed notifications. We're treating the results as preliminary until those issues have been reviewed.\nI'm planning to send the final report on Friday, December 4, 2026.\nHope this helps!\nBest,\nMorgan",
+      "adaptedDraft": "Subject: Re: Project Atlas \u2014 Pilot Results and Data Verification\n\nHi Taylor,\n\nThanks for checking in!\n\nRegarding the pilot metrics:\n- Participants started: 40\n- Participants finished: 32\n- Completion rate: 80% (32 out of 40)\n\nWe are currently addressing two remaining technical issues:\n1. A dashboard export bug\n2. Delayed notifications\n\nBecause of these unresolved issues, the current results are classified as preliminary pending further review.\n\nNext steps:\n- Final report delivery date: Friday, December 4, 2026\n\nHope this helps!\n\nBest,\nMorgan",
+      "validation": {
+        "findings": [
+          {
+            "category": "unsupportedAccomplishment",
+            "severity": "warning",
+            "explanation": "A localized accomplishment claim may be new or unsupported for this subject. Check its source support; this is a bounded review concern.",
+            "sourceEvidence": "",
+            "generatedText": "- Participants finished: 32",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedExplanation",
+            "severity": "warning",
+            "explanation": "A localized explanation claim may be new or unsupported for this subject. Check its source support; this is a bounded review concern.",
+            "sourceEvidence": "We're treating the results as preliminary until those issues have been reviewed.",
+            "generatedText": "Because of these unresolved issues, the current results are classified as preliminary pending further review.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "decisionStatusChanged",
+            "severity": "warning",
+            "explanation": "A localized status or qualification changed or is no longer explicit. Check the status and its scope; unspecified information is not confirmed.",
+            "sourceEvidence": "We had 40 people start the pilot, and 32 finished, so that's an 80% completion rate (32 out of 40).",
+            "generatedText": "Regarding the pilot metrics:\n- Participants started: 40",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "statusChanged",
+            "severity": "warning",
+            "explanation": "A localized status or qualification changed or is no longer explicit. Check the status and its scope; unspecified information is not confirmed.",
+            "sourceEvidence": "We're treating the results as preliminary until those issues have been reviewed.",
+            "generatedText": "Because of these unresolved issues, the current results are classified as preliminary pending further review.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "40 people",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "32 finished",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "We had 40 people start the pilot, and 32 finished, so that's an 80% completion rate (32 out of 40).",
+            "generatedText": "- Completion rate: 80% (32 out of 40)",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "32 out",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "40",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "quantityChanged",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "There are still two issues we're working on: a dashboard export bug and some delayed notifications.",
+            "generatedText": "We are currently addressing two remaining technical issues:",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "timingChanged",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "I'm planning to send the final report on Friday, December 4, 2026.",
+            "generatedText": "- Final report delivery date: Friday, December 4, 2026",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "deadlineChange",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "I'm planning to send the final report on Friday, December 4, 2026.",
+            "generatedText": "- Final report delivery date: Friday, December 4, 2026",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "A calendar date component may have changed; verify the exact date and action.",
+            "sourceEvidence": "I'm planning to send the final report on Friday, December 4, 2026.",
+            "generatedText": "- Final report delivery date: Friday, December 4, 2026",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "A numerical value, unit, currency or timing relationship may have changed. Verify its source meaning and association.",
+            "sourceEvidence": "",
+            "generatedText": "40",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "A numerical value, unit, currency or timing relationship may have changed. Verify its source meaning and association.",
+            "sourceEvidence": "",
+            "generatedText": "32",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "A numerical value, unit, currency or timing relationship may have changed. Verify its source meaning and association.",
+            "sourceEvidence": "",
+            "generatedText": "32 out",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "A numerical value, unit, currency or timing relationship may have changed. Verify its source meaning and association.",
+            "sourceEvidence": "",
+            "generatedText": "40",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "We had 40 people start the pilot, and 32 finished, so that's an 80% completion rate (32 out of 40).",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "There are still two issues we're working on: a dashboard export bug and some delayed notifications.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "We're treating the results as preliminary until those issues have been reviewed.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "I'm planning to send the final report on Friday, December 4, 2026.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "Regarding the pilot metrics:",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "- Participants started: 40",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "- Participants finished: 32",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "- Completion rate: 80% (32 out of 40)",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "We are currently addressing two remaining technical issues:",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "1. A dashboard export bug",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "2. Delayed notifications",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "Because of these unresolved issues, the current results are classified as preliminary pending further review.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "Next steps:",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "- Final report delivery date: Friday, December 4, 2026",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          }
+        ],
+        "semanticStatus": "unavailable",
+        "status": "reviewRequired",
+        "limitation": "Deterministic checks only. Semantic equivalence is not verified; human review is required.",
+        "changeDetails": []
+      }
+    },
+    {
+      "arm": "baseline",
+      "style": "Amiable",
+      "id": "baseline-schedule",
+      "originalDraft": "Subject: Re: Checking In on Our Team\nHi Taylor,\nThanks for reaching out.\nThe new schedule started last Monday. Two team members mentioned that the evening shifts have been difficult for them.\nWe haven't agreed on any schedule changes yet. I'll bring up their concerns during Thursday's team check-in so we can discuss the situation.\nI'm planning to share an update with everyone after the meeting.\nThanks,\nMorgan",
+      "adaptedDraft": "Subject: Re: Checking In on Our Team\n\nHi Taylor,\n\nIt is so good to hear from you, and thank you for checking in on our team.\n\nThe new schedule started last Monday. We are working together closely as one team, and two team members have shared that the evening shifts have been difficult for them.\n\nWe want to make sure everyone feels supported, so I will bring up their concerns during Thursday's team check-in to find solutions together and minimize any effects on the team. We haven't agreed on any schedule changes yet.\n\nI am planning to share an update with everyone after our meeting.\n\nThanks,\nMorgan",
+      "validation": {
+        "findings": [
+          {
+            "category": "criticalOmission",
+            "severity": "warning",
+            "explanation": "A decision-relevant passage has no close lexical match. It may be omitted or substantially reworded.",
+            "sourceEvidence": "I'll bring up their concerns during Thursday's team check-in so we can discuss the situation.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedCommitment",
+            "severity": "warning",
+            "explanation": "A localized firm commitment or arrangement lacks the same supported action and strength. Verify sender intent and authority.",
+            "sourceEvidence": "",
+            "generatedText": "We want to make sure everyone feels supported, so I will bring up their concerns during Thursday's team check-in to find solutions together and minimize any effects on the team.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "timingChanged",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "I'll bring up their concerns during Thursday's team check-in so we can discuss the situation.",
+            "generatedText": "We want to make sure everyone feels supported, so I will bring up their concerns during Thursday's team check-in to find solutions together and minimize any effects on the team.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "timingChanged",
+            "severity": "warning",
+            "explanation": "A numerical value, unit, currency or timing relationship may have changed. Verify its source meaning and association.",
+            "sourceEvidence": "after the meeting",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "Thanks for reaching out.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "Two team members mentioned that the evening shifts have been difficult for them.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "I'll bring up their concerns during Thursday's team check-in so we can discuss the situation.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "I'm planning to share an update with everyone after the meeting.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "It is so good to hear from you, and thank you for checking in on our team.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "We are working together closely as one team, and two team members have shared that the evening shifts have been difficult for them.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "We want to make sure everyone feels supported, so I will bring up their concerns during Thursday's team check-in to find solutions together and minimize any effects on the team.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "I am planning to share an update with everyone after our meeting.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          }
+        ],
+        "semanticStatus": "unavailable",
+        "status": "reviewRequired",
+        "limitation": "Deterministic checks only. Semantic equivalence is not verified; human review is required.",
+        "changeDetails": []
+      }
+    },
+    {
+      "arm": "baseline",
+      "style": "Driver",
+      "id": "baseline-vendor",
+      "originalDraft": "Subject: Re: Vendor Decision Required\nHi Taylor,\nI looked over both vendor options and think Northstar Events would be the better choice.\nNorthstar's estimated cost is $4,800, compared with $5,200 for Summit Planning. Northstar can also provide the equipment and setup we need for the event.\nI haven't booked anything yet because I wanted to get your approval first.\nI can send you the complete quote by Thursday at 3:00 PM if you'd like to review it.\nThanks,\nMorgan",
+      "adaptedDraft": "Subject: Re: Vendor Decision Required\n\nHi Taylor,\n\nNorthstar Events is the better choice for the event.\n\nKey Details:\n- Cost: $4,800 (compared to $5,200 for Summit Planning).\n- Capabilities: Provides required equipment and setup.\n\nAction Required:\nApproval is needed to proceed. I can send the complete quote by Thursday at 3:00 PM for your review if requested.\n\nThanks,\nMorgan",
+      "validation": {
+        "findings": [
+          {
+            "category": "decisionStatusChanged",
+            "severity": "warning",
+            "explanation": "A localized status or qualification changed or is no longer explicit. Check the status and its scope; unspecified information is not confirmed.",
+            "sourceEvidence": "Northstar's estimated cost is $4,800, compared with $5,200 for Summit Planning.",
+            "generatedText": "Key Details:\n- Cost: $4,800 (compared to $5,200 for Summit Planning).",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "decisionStatusChanged",
+            "severity": "warning",
+            "explanation": "A localized status or qualification changed or is no longer explicit. Check the status and its scope; unspecified information is not confirmed.",
+            "sourceEvidence": "I haven't booked anything yet because I wanted to get your approval first.",
+            "generatedText": "Approval is needed to proceed.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "conditionChanged",
+            "severity": "warning",
+            "explanation": "A related action has a removed, added or reworded trigger or dependency. Review its condition, polarity, scope and intended recipient; this is not proof of contradiction.",
+            "sourceEvidence": "I can send you the complete quote by Thursday at 3:00 PM if you'd like to review it.",
+            "generatedText": "I can send the complete quote by Thursday at 3:00 PM for your review if requested.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "Northstar's estimated cost is $4,800, compared with $5,200 for Summit Planning.",
+            "generatedText": "- Cost: $4,800 (compared to $5,200 for Summit Planning).",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "timingChanged",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "I can send you the complete quote by Thursday at 3:00 PM if you'd like to review it.",
+            "generatedText": "I can send the complete quote by Thursday at 3:00 PM for your review if requested.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "timingChanged",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "I can send you the complete quote by Thursday at 3:00 PM if you'd like to review it.",
+            "generatedText": "I can send the complete quote by Thursday at 3:00 PM for your review if requested.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "I looked over both vendor options and think Northstar Events would be the better choice.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "Northstar's estimated cost is $4,800, compared with $5,200 for Summit Planning.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "Northstar can also provide the equipment and setup we need for the event.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "I haven't booked anything yet because I wanted to get your approval first.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "I can send you the complete quote by Thursday at 3:00 PM if you'd like to review it.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "Northstar Events is the better choice for the event.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "Key Details:",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "- Cost: $4,800 (compared to $5,200 for Summit Planning).",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "- Capabilities: Provides required equipment and setup.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "Action Required:",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "Approval is needed to proceed.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "I can send the complete quote by Thursday at 3:00 PM for your review if requested.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          }
+        ],
+        "semanticStatus": "unavailable",
+        "status": "reviewRequired",
+        "limitation": "Deterministic checks only. Semantic equivalence is not verified; human review is required.",
+        "changeDetails": []
+      }
+    },
+    {
+      "arm": "baseline",
+      "style": "Expressive",
+      "id": "baseline-showcase",
+      "originalDraft": "Subject: Re: Bringing Our Innovation Showcase to Life\nHi Taylor,\nI have three ideas for the opening display.\nFirst, we could create a welcome wall with photos of our team's projects.\nSecond, we could show a short video featuring three team members talking about their work.\nThird, we could set up a table with two interactive prototypes for visitors to try.\nThe communications team has approved the project photos, but the video still needs review.\nWe haven't confirmed the venue layout, so I can't say where the displays will go yet.\nI can share a draft concept on Friday for your feedback.\nThanks,\nMorgan",
+      "adaptedDraft": "Subject: Re: Bringing Our Innovation Showcase to Life\nHi Taylor,\nLet's bring our vision to life with an inspiring opening display! Here are three creative ways we can captivate our visitors:\n\n1. Welcome Wall: Ignite engagement right from the start with a vibrant display featuring photos of our team's projects.\n2. Spotlight Video: Energize the space by showcasing a short video featuring three team members talking about their work.\n3. Hands-On Innovation: Drive participation by setting up a table with two interactive prototypes for visitors to try.\n\nThe communications team has approved the project photos, but the video still needs review. We haven't confirmed the venue layout, so I can't say where the displays will go yet.\n\nI can share a draft concept on Friday for your feedback.\n\nThanks,\nMorgan",
+      "validation": {
+        "findings": [
+          {
+            "category": "decisionStatusChanged",
+            "severity": "warning",
+            "explanation": "A localized status or qualification changed or is no longer explicit. Check the status and its scope; unspecified information is not confirmed.",
+            "sourceEvidence": "First, we could create a welcome wall with photos of our team's projects.",
+            "generatedText": "The communications team has approved the project photos, but the video still needs review.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "quantityChanged",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "three ideas",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "quantityChanged",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "Second, we could show a short video featuring three team members talking about their work.",
+            "generatedText": "2. Spotlight Video: Energize the space by showcasing a short video featuring three team members talking about their work.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "quantityChanged",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "Third, we could set up a table with two interactive prototypes for visitors to try.",
+            "generatedText": "3. Hands-On Innovation: Drive participation by setting up a table with two interactive prototypes for visitors to try.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "quantityChanged",
+            "severity": "warning",
+            "explanation": "A numerical value, unit, currency or timing relationship may have changed. Verify its source meaning and association.",
+            "sourceEvidence": "",
+            "generatedText": "three creative",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "I have three ideas for the opening display.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "First, we could create a welcome wall with photos of our team's projects.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "Second, we could show a short video featuring three team members talking about their work.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "Third, we could set up a table with two interactive prototypes for visitors to try.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "Let's bring our vision to life with an inspiring opening display!",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "Here are three creative ways we can captivate our visitors:",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "1. Welcome Wall: Ignite engagement right from the start with a vibrant display featuring photos of our team's projects.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "2. Spotlight Video: Energize the space by showcasing a short video featuring three team members talking about their work.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "3. Hands-On Innovation: Drive participation by setting up a table with two interactive prototypes for visitors to try.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          }
+        ],
+        "semanticStatus": "unavailable",
+        "status": "reviewRequired",
+        "limitation": "Deterministic checks only. Semantic equivalence is not verified; human review is required.",
+        "changeDetails": []
+      }
+    },
+    {
+      "arm": "comparison",
+      "style": "Analytical",
+      "id": "comparison-atlas",
+      "originalDraft": "Subject: Re: Project Atlas \u2014 Pilot Results and Data Verification\nHi Taylor,\nThanks for checking in!\nWe had 40 people start the pilot, and 32 finished, so that's an 80% completion rate (32 out of 40).\nThere are still two issues we're working on: a dashboard export bug and some delayed notifications. We're treating the results as preliminary until those issues have been reviewed.\nI'm planning to send the final report on Friday, December 4, 2026.\nHope this helps!\nBest,\nMorgan",
+      "adaptedDraft": "Subject: Re: Project Atlas \u2014 Pilot Results and Data Verification\n\nHi Taylor,\n\nThanks for checking in!\n\nRegarding the pilot metrics, 40 participants started and 32 finished, yielding an 80% completion rate (32 out of 40).\n\nTwo technical issues are currently under resolution:\n1. A dashboard export bug\n2. Delayed notifications\n\nConsequently, the results are classified as preliminary pending the review of these two items.\n\nThe final report is scheduled for delivery on Friday, December 4, 2026.\n\nHope this helps!\n\nBest,\nMorgan",
+      "validation": {
+        "findings": [
+          {
+            "category": "unsupportedCommitment",
+            "severity": "warning",
+            "explanation": "A localized firm commitment or arrangement lacks the same supported action and strength. Verify sender intent and authority.",
+            "sourceEvidence": "I'm planning to send the final report on Friday, December 4, 2026.",
+            "generatedText": "The final report is scheduled for delivery on Friday, December 4, 2026.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "decisionStatusChanged",
+            "severity": "warning",
+            "explanation": "A localized status or qualification changed or is no longer explicit. Check the status and its scope; unspecified information is not confirmed.",
+            "sourceEvidence": "We're treating the results as preliminary until those issues have been reviewed.",
+            "generatedText": "Consequently, the results are classified as preliminary pending the review of these two items.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "40 people",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "32 finished",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "We had 40 people start the pilot, and 32 finished, so that's an 80% completion rate (32 out of 40).",
+            "generatedText": "Regarding the pilot metrics, 40 participants started and 32 finished, yielding an 80% completion rate (32 out of 40).",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "32 out",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "40",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "quantityChanged",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "There are still two issues we're working on: a dashboard export bug and some delayed notifications.",
+            "generatedText": "Two technical issues are currently under resolution:",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "timingChanged",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "I'm planning to send the final report on Friday, December 4, 2026.",
+            "generatedText": "The final report is scheduled for delivery on Friday, December 4, 2026.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "deadlineChange",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "I'm planning to send the final report on Friday, December 4, 2026.",
+            "generatedText": "The final report is scheduled for delivery on Friday, December 4, 2026.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "A calendar date component may have changed; verify the exact date and action.",
+            "sourceEvidence": "I'm planning to send the final report on Friday, December 4, 2026.",
+            "generatedText": "The final report is scheduled for delivery on Friday, December 4, 2026.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "A numerical value, unit, currency or timing relationship may have changed. Verify its source meaning and association.",
+            "sourceEvidence": "",
+            "generatedText": "40 participants",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "A numerical value, unit, currency or timing relationship may have changed. Verify its source meaning and association.",
+            "sourceEvidence": "",
+            "generatedText": "32 finished",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "A numerical value, unit, currency or timing relationship may have changed. Verify its source meaning and association.",
+            "sourceEvidence": "",
+            "generatedText": "32 out",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "A numerical value, unit, currency or timing relationship may have changed. Verify its source meaning and association.",
+            "sourceEvidence": "",
+            "generatedText": "40",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "quantityChanged",
+            "severity": "warning",
+            "explanation": "A numerical value, unit, currency or timing relationship may have changed. Verify its source meaning and association.",
+            "sourceEvidence": "",
+            "generatedText": "two items",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An explicitly named subject differs in a possible corresponding passage. Verify identity and association; the match is tentative.",
+            "sourceEvidence": "There are still two issues we're working on: a dashboard export bug and some delayed notifications.",
+            "generatedText": "2. Delayed notifications",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "We had 40 people start the pilot, and 32 finished, so that's an 80% completion rate (32 out of 40).",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "There are still two issues we're working on: a dashboard export bug and some delayed notifications.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "We're treating the results as preliminary until those issues have been reviewed.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "I'm planning to send the final report on Friday, December 4, 2026.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "Regarding the pilot metrics, 40 participants started and 32 finished, yielding an 80% completion rate (32 out of 40).",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "Two technical issues are currently under resolution:",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "1. A dashboard export bug",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "2. Delayed notifications",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "Consequently, the results are classified as preliminary pending the review of these two items.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "The final report is scheduled for delivery on Friday, December 4, 2026.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "commitmentStrengthChanged",
+            "severity": "warning",
+            "explanation": "A localized action changed from plan wording to firm wording. Compare the action, obligation and commitment strength; review the source meaning.",
+            "sourceEvidence": "I'm planning to send the final report on Friday, December 4, 2026.",
+            "generatedText": "The final report is scheduled for delivery on Friday, December 4, 2026.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          }
+        ],
+        "semanticStatus": "unavailable",
+        "status": "reviewRequired",
+        "limitation": "Deterministic checks only. Semantic equivalence is not verified; human review is required.",
+        "changeDetails": []
+      }
+    },
+    {
+      "arm": "comparison",
+      "style": "Amiable",
+      "id": "comparison-schedule",
+      "originalDraft": "Subject: Re: Checking In on Our Team\nHi Taylor,\nThanks for reaching out.\nThe new schedule started last Monday. Two team members mentioned that the evening shifts have been difficult for them.\nWe haven't agreed on any schedule changes yet. I'll bring up their concerns during Thursday's team check-in so we can discuss the situation.\nI'm planning to share an update with everyone after the meeting.\nThanks,\nMorgan",
+      "adaptedDraft": "Subject: Re: Checking In on Our Team\nHi Taylor,\n\nThank you so much for reaching out to check in. \n\nThe new schedule started last Monday. I want to make sure everyone is supported, especially since two team members kindly shared that the evening shifts have been difficult for them.\n\nWe haven't agreed on any schedule changes yet, but we are in this together as one team. I am personally committed to bringing up their concerns during Thursday's team check-in so we can work together to discuss the situation and find a good path forward.\n\nI will share an update with everyone right after the meeting.\n\nThanks,\nMorgan",
+      "validation": {
+        "findings": [
+          {
+            "category": "unsupportedCommitment",
+            "severity": "warning",
+            "explanation": "A localized firm commitment or arrangement lacks the same supported action and strength. Verify sender intent and authority.",
+            "sourceEvidence": "I'm planning to share an update with everyone after the meeting.",
+            "generatedText": "I will share an update with everyone right after the meeting.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "timingChanged",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "I'll bring up their concerns during Thursday's team check-in so we can discuss the situation.",
+            "generatedText": "I am personally committed to bringing up their concerns during Thursday's team check-in so we can work together to discuss the situation and find a good path forward.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "timingChanged",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "I'm planning to share an update with everyone after the meeting.",
+            "generatedText": "I will share an update with everyone right after the meeting.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "Thanks for reaching out.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "Two team members mentioned that the evening shifts have been difficult for them.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "We haven't agreed on any schedule changes yet.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "I'll bring up their concerns during Thursday's team check-in so we can discuss the situation.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "I'm planning to share an update with everyone after the meeting.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "Thank you so much for reaching out to check in.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "I want to make sure everyone is supported, especially since two team members kindly shared that the evening shifts have been difficult for them.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "We haven't agreed on any schedule changes yet, but we are in this together as one team.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "I am personally committed to bringing up their concerns during Thursday's team check-in so we can work together to discuss the situation and find a good path forward.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "I will share an update with everyone right after the meeting.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          }
+        ],
+        "semanticStatus": "unavailable",
+        "status": "reviewRequired",
+        "limitation": "Deterministic checks only. Semantic equivalence is not verified; human review is required.",
+        "changeDetails": []
+      }
+    },
+    {
+      "arm": "comparison",
+      "style": "Driver",
+      "id": "comparison-vendor",
+      "originalDraft": "Subject: Re: Vendor Decision Required\nHi Taylor,\nI looked over both vendor options and think Northstar Events would be the better choice.\nNorthstar's estimated cost is $4,800, compared with $5,200 for Summit Planning. Northstar can also provide the equipment and setup we need for the event.\nI haven't booked anything yet because I wanted to get your approval first.\nI can send you the complete quote by Thursday at 3:00 PM if you'd like to review it.\nThanks,\nMorgan",
+      "adaptedDraft": "Subject: Re: Vendor Decision Required\nHi Taylor,\n\nNorthstar Events is the better choice. Their estimated cost is $4,800, compared to $5,200 for Summit Planning, and they provide the required equipment and setup.\n\nPending your approval, nothing is booked. I can send the complete quote by Thursday at 3:00 PM for review.\n\nThanks,\nMorgan",
+      "validation": {
+        "findings": [
+          {
+            "category": "decisionStatusChanged",
+            "severity": "warning",
+            "explanation": "A localized status or qualification changed or is no longer explicit. Check the status and its scope; unspecified information is not confirmed.",
+            "sourceEvidence": "I haven't booked anything yet because I wanted to get your approval first.",
+            "generatedText": "Pending your approval, nothing is booked.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "conditionChanged",
+            "severity": "warning",
+            "explanation": "A related action has a removed, added or reworded trigger or dependency. Review its condition, polarity, scope and intended recipient; this is not proof of contradiction.",
+            "sourceEvidence": "I can send you the complete quote by Thursday at 3:00 PM if you'd like to review it.",
+            "generatedText": "I can send the complete quote by Thursday at 3:00 PM for review.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "numericalChange",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "Northstar's estimated cost is $4,800, compared with $5,200 for Summit Planning.",
+            "generatedText": "Their estimated cost is $4,800, compared to $5,200 for Summit Planning, and they provide the required equipment and setup.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "timingChanged",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "I can send you the complete quote by Thursday at 3:00 PM if you'd like to review it.",
+            "generatedText": "I can send the complete quote by Thursday at 3:00 PM for review.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "timingChanged",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "I can send you the complete quote by Thursday at 3:00 PM if you'd like to review it.",
+            "generatedText": "I can send the complete quote by Thursday at 3:00 PM for review.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An explicitly named subject differs in a possible corresponding passage. Verify identity and association; the match is tentative.",
+            "sourceEvidence": "Northstar can also provide the equipment and setup we need for the event.",
+            "generatedText": "Northstar Events is the better choice.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "I looked over both vendor options and think Northstar Events would be the better choice.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "Northstar's estimated cost is $4,800, compared with $5,200 for Summit Planning.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "Northstar can also provide the equipment and setup we need for the event.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "I haven't booked anything yet because I wanted to get your approval first.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "I can send you the complete quote by Thursday at 3:00 PM if you'd like to review it.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "Northstar Events is the better choice.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "Their estimated cost is $4,800, compared to $5,200 for Summit Planning, and they provide the required equipment and setup.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "Pending your approval, nothing is booked.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "I can send the complete quote by Thursday at 3:00 PM for review.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          }
+        ],
+        "semanticStatus": "unavailable",
+        "status": "reviewRequired",
+        "limitation": "Deterministic checks only. Semantic equivalence is not verified; human review is required.",
+        "changeDetails": []
+      }
+    },
+    {
+      "arm": "comparison",
+      "style": "Expressive",
+      "id": "comparison-showcase",
+      "originalDraft": "Subject: Re: Bringing Our Innovation Showcase to Life\nHi Taylor,\nI have three ideas for the opening display.\nFirst, we could create a welcome wall with photos of our team's projects.\nSecond, we could show a short video featuring three team members talking about their work.\nThird, we could set up a table with two interactive prototypes for visitors to try.\nThe communications team has approved the project photos, but the video still needs review.\nWe haven't confirmed the venue layout, so I can't say where the displays will go yet.\nI can share a draft concept on Friday for your feedback.\nThanks,\nMorgan",
+      "adaptedDraft": "Subject: Re: Bringing Our Innovation Showcase to Life\nHi Taylor,\nLet's paint a vibrant picture of our team's vision by bringing our innovation showcase to life with these three dynamic ideas for the opening display:\n\n1. Welcome wall: Launching with a display featuring photos of our team's projects (already approved by the communications team!).\n2. Feature video: Showcasing a short video starring three team members talking about their work (still needs review).\n3. Interactive table: Setting up a hands-on table with two interactive prototypes for visitors to try.\n\nWhile we accelerate toward this goal, we haven't confirmed the venue layout yet, so I can't say where the displays will go. I can share a draft concept on Friday for your feedback.\n\nThanks,\nMorgan",
+      "validation": {
+        "findings": [
+          {
+            "category": "decisionStatusChanged",
+            "severity": "warning",
+            "explanation": "A localized status or qualification changed or is no longer explicit. Check the status and its scope; unspecified information is not confirmed.",
+            "sourceEvidence": "First, we could create a welcome wall with photos of our team's projects.",
+            "generatedText": "1. Welcome wall: Launching with a display featuring photos of our team's projects (already approved by the communications team!).",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "decisionStatusChanged",
+            "severity": "warning",
+            "explanation": "A localized status or qualification changed or is no longer explicit. Check the status and its scope; unspecified information is not confirmed.",
+            "sourceEvidence": "The communications team has approved the project photos, but the video still needs review.",
+            "generatedText": "1. Welcome wall: Launching with a display featuring photos of our team's projects (already approved by the communications team!).",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "quantityChanged",
+            "severity": "warning",
+            "explanation": "Numerical or timing associations are ambiguous; compare the quantities, subjects and actions.",
+            "sourceEvidence": "three ideas",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "quantityChanged",
+            "severity": "warning",
+            "explanation": "A numerical value, unit, currency or timing relationship may have changed. Verify its source meaning and association.",
+            "sourceEvidence": "",
+            "generatedText": "three dynamic",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "I have three ideas for the opening display.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "First, we could create a welcome wall with photos of our team's projects.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "Second, we could show a short video featuring three team members talking about their work.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "Third, we could set up a table with two interactive prototypes for visitors to try.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "The communications team has approved the project photos, but the video still needs review.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "sourcePassageChanged",
+            "severity": "warning",
+            "explanation": "An original passage is missing or reworded; verify all facts, uncertainty and actions.",
+            "sourceEvidence": "We haven't confirmed the venue layout, so I can't say where the displays will go yet.",
+            "generatedText": "",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "Let's paint a vibrant picture of our team's vision by bringing our innovation showcase to life with these three dynamic ideas for the opening display:",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "1. Welcome wall: Launching with a display featuring photos of our team's projects (already approved by the communications team!).",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "2. Feature video: Showcasing a short video starring three team members talking about their work (still needs review).",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "3. Interactive table: Setting up a hands-on table with two interactive prototypes for visitors to try.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          },
+          {
+            "category": "unsupportedOrReworded",
+            "severity": "warning",
+            "explanation": "New or rewritten passage needs source verification.",
+            "sourceEvidence": "",
+            "generatedText": "While we accelerate toward this goal, we haven't confirmed the venue layout yet, so I can't say where the displays will go.",
+            "suggestedAction": "Compare with the original and correct or confirm this change.",
+            "reviewMethod": "deterministic"
+          }
+        ],
+        "semanticStatus": "unavailable",
+        "status": "reviewRequired",
+        "limitation": "Deterministic checks only. Semantic equivalence is not verified; human review is required.",
+        "changeDetails": []
+      }
+    }
+  ]
+}

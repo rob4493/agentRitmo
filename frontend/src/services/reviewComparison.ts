@@ -86,3 +86,55 @@ export function groupedConcerns(findings:Finding[],original:string,adapted:strin
   }
   return [...groups.values()];
 }
+
+// Provenance is necessary, but not enough for an educational comparison.
+// Reject demonstrably incomplete or unrelated pairs without removing findings.
+export function educationalEvidenceSupported(original:string,adapted:string,a:string,b:string) {
+  if(!a||!b||!original.includes(a)||!adapted.includes(b))return false;
+  // An unchanged statement elsewhere in the source is not evidence that this
+  // different statement transformed into it (e.g. proposal vs photo approval).
+  if(a!==b&&(original.includes(b)||adapted.includes(a)))return false;
+  const numbers=(text:string):string[]=>text.match(/\b\d+(?:[.,]\d+)*%?/g)||[];
+  const missing=numbers(a).filter(value=>!numbers(b).includes(value));
+  // Surviving metrics outside this excerpt prove that it is only a partial
+  // counterpart. Keep the finding for review, not as a personalized answer key.
+  if(missing.some(value=>numbers(adapted).includes(value)))return false;
+  // Compound status statements can be split across list items. A surviving
+  // contrasting clause outside this excerpt must not become a claimed loss.
+  const clauses=a.split(/\bbut\b|;/i).map(value=>value.trim());
+  if(clauses.length>1)for(const clause of clauses) {
+    if(!/\b(?:approved|approval|pending|review|confirmed|booked)\b/i.test(clause))continue;
+    const words=(value:string)=>new Set(value.toLowerCase().match(/[a-z]+/g)||[]);
+    const stop=new Set('the a an is are has have been still needs need not no yet but and it its their this that'.split(' '));
+    const anchors=[...words(clause)].filter(word=>!stop.has(word));
+    if(anchors.length&&anchors.every(word=>!words(b).has(word))&&anchors.some(word=>words(adapted).has(word)))return false;
+  }
+  // This is a veto for demonstrated defects, not a second semantic matcher.
+  // Correspondence still comes from the shared backend evidence path.
+  return true;
+}
+
+export type EducationalConcernKind='condition'|'conditionWording'|'commitment'|'qualification'|'status'|'uncertain'|'retained';
+// Educational eligibility only: neither a preservation detector nor proof of
+// semantic equivalence. Keep uncertain findings in Final review/API unchanged.
+export function educationalConcernKind(finding:Finding,original:string,adapted:string):EducationalConcernKind {
+ const a=finding.sourceEvidence,b=finding.generatedText;
+ if(!educationalEvidenceSupported(original,adapted,a,b)||/ambiguous|tentative|no close lexical match|possible corresponding|could not be (?:located|matched)/i.test(finding.explanation))return 'uncertain';
+ const negativeBooking=(text:string)=>/\b(?:haven['’]t|have not|has not|hasn['’]t|not|nothing|never)\b[^.!?]{0,35}\bbooked\b|\bno(?:thing)?\s+(?:is\s+)?booked\b/i.test(text);
+ const approvalDependency=(text:string)=>/\bpending\s+(?:your\s+)?approval\b|\bapproval first\b|\bapproval is (?:needed|required)\b/i.test(text);
+ if(negativeBooking(a)&&negativeBooking(b)&&approvalDependency(a)&&approvalDependency(b))return 'retained';
+ const condition=(text:string)=>text.match(/\b(?:only if|if|unless|provided that|subject to)\b[^.!?]*/i)?.[0].toLowerCase().trim()||'';
+ if((finding.category==='conditionChanged'||finding.category==='qualificationChanged')&&condition(a)!==condition(b)&&(condition(a)||condition(b)))return condition(a)&&condition(b)?'conditionWording':'condition';
+ if(/commitment|offerChangedToRequirement/i.test(finding.category))return 'commitment';
+ if(/\b(?:plan|planning|intend|intending)\b/i.test(a)&&/\bscheduled for delivery\b|\bdelivery date\b/i.test(b))return 'commitment';
+ // Relocating approved/pending content into a proposal is not enough to infer
+ // that the proposal itself has been approved. Use neutral practice instead.
+ if(/\b(?:could|may|might|proposed|proposal)\b/i.test(a)&&!/\bapprov/i.test(a)&&/\bapprov/i.test(b))return 'uncertain';
+ const qualification=(text:string)=>text.match(/\b(?:estimated?|approximate|expected?|preliminary|proposed|tentative)\b/gi)?.map(word=>word.toLowerCase()).sort().join(' ')||'';
+ if(qualification(a)!==qualification(b))return 'qualification';
+ if(/\bapprov|\bpending\b|\bconfirmed\b/i.test(a+' '+b))return 'status';
+ return 'uncertain';
+}
+export function educationalConcernPriority(kind:EducationalConcernKind) {
+ return kind==='condition'||kind==='commitment'?0:kind==='qualification'?1:kind==='status'?2:3;
+}

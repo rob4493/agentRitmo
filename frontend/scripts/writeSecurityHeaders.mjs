@@ -3,8 +3,9 @@ import {loadEnv} from 'vite';
 const environment=loadEnv('production',process.cwd(),'VITE_');
 const enabled=environment.VITE_BETA_ENABLED;
 if(enabled!==undefined&&!['true','false'].includes(enabled))throw new Error('VITE_BETA_ENABLED must be true or false.');
+if(environment.VITE_BETA_ACCESS_MODE!==undefined&&!['private','public'].includes(environment.VITE_BETA_ACCESS_MODE))throw new Error('VITE_BETA_ACCESS_MODE must be private or public.');
 const raw=(environment.VITE_API_BASE_URL??'').trim();
-if(enabled==='true'&&!raw)throw new Error('Private beta build requires VITE_API_BASE_URL.');
+if(enabled==='true'&&!raw)throw new Error('Beta build requires VITE_API_BASE_URL.');
 let apiOrigin='';
 if(raw) {
   const url=new URL(raw);

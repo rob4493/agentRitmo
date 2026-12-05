@@ -232,3 +232,148 @@ def testAuthenticatedDeterministicWorkflowAndClarifications(betaData,monkeypatch
         ambiguous={'originalDraft':'We need to circle back on the logistics plan before EOD.','audience':{'group':'Team'}}
         response=client.post('/api/improve',headers=auth(betaData[1]),json=ambiguous)
         assert response.status_code==409 and response.json()['detail']['code']=='clarificationRequired'
+
+
+@pytest.mark.parametrize('selected',[None,'mock','unknown','Gemini',''])
+def testBetaRejectsNonExplicitProviders(betaData,monkeypatch,selected):
+    monkeypatch.setenv('BETA_ENABLED','true')
+    monkeypatch.setenv('BETA_CODE_FILE',str(betaData[0]))
+    if selected is None:monkeypatch.delenv('COMMUNICATION_PROVIDER',raising=False)
+    else:monkeypatch.setenv('COMMUNICATION_PROVIDER',selected)
+    with pytest.raises(ValueError,match='explicitly configured'):BetaSettings.fromEnvironment()
+
+
+@pytest.fixture
+def geminiBeta(betaData,monkeypatch):
+    from unittest.mock import MagicMock
+    from google.genai import types
+    monkeypatch.setenv('BETA_ENABLED','true')
+    monkeypatch.setenv('BETA_CODE_FILE',str(betaData[0]))
+    monkeypatch.setenv('BETA_ALLOWED_ORIGINS',origin)
+    monkeypatch.setenv('COMMUNICATION_PROVIDER','gemini')
+    monkeypatch.setenv('GEMINI_API_KEY','synthetic-test-only')
+    monkeypatch.setenv('GEMINI_MODEL','gemini-3.5-flash-lite')
+    factory=MagicMock()
+    sdk=factory.return_value.__enter__.return_value
+    sdk.models.generate_content.return_value=types.GenerateContentResponse(candidates=[
+        types.Candidate(finish_reason='STOP',content=types.Content(role='model',parts=[
+            types.Part(text=json.dumps({'adaptedDraft':'The report remains preliminary.','styleAdjustments':[]}))]))])
+    monkeypatch.setattr('app.providers.geminiProvider.genai.Client',factory)
+    return betaData, factory, sdk
+
+
+def testGeminiBetaStartupAndAuthenticatedStructuredRequest(geminiBeta):
+    data,factory,sdk=geminiBeta
+    settings=BetaSettings.fromEnvironment()
+    factory.assert_not_called()  # Startup and health are configuration checks, never inference.
+    with TestClient(createApp(settings)) as client:
+        assert client.get('/api/health').status_code==401
+        health=client.get('/api/health',headers=auth(data[1]))
+        assert health.json()['provider']=='gemini' and health.json()['betaAccessVerified'] is True
+        assert 'synthetic-test-only' not in health.text
+        factory.assert_not_called()
+        request={'originalDraft':'The report remains preliminary.','audience':{'group':'Team'},'targetStyle':'Analytical'}
+        assert client.post('/api/adaptResponse',json=request).status_code==401
+        factory.assert_not_called()
+        result=client.post('/api/adaptResponse',headers=auth(data[1]),json=request)
+        assert result.status_code==200
+        assert result.json()['provider']=='gemini' and result.json()['validation']['status']=='reviewRequired'
+        assert sdk.models.generate_content.call_count==1
+        updateCodes(data[0],'revoke','reviewer01')
+        assert client.get('/api/health',headers=auth(data[1])).status_code==401
+
+
+@pytest.mark.parametrize('variable,value',[('GEMINI_API_KEY',None),('GEMINI_API_KEY',''),('GEMINI_MODEL',None),('GEMINI_MODEL','not-a-model')])
+def testGeminiBetaInvalidConfigurationFailsBeforeSdk(geminiBeta,monkeypatch,variable,value):
+    from app.providers.modelProvider import ProviderUnavailable
+    _,factory,_=geminiBeta
+    if value is None:monkeypatch.delenv(variable,raising=False)
+    else:monkeypatch.setenv(variable,value)
+    with pytest.raises(ProviderUnavailable) as error:BetaSettings.fromEnvironment()
+    assert 'synthetic-test-only' not in str(error.value)
+    factory.assert_not_called()
+
+
+@pytest.mark.parametrize('status',[400,401,403,429,503])
+def testGeminiBetaProviderErrorsAreSanitizedAndReleaseSlot(geminiBeta,status):
+    from google.genai import errors
+    data,_,sdk=geminiBeta
+    sdk.models.generate_content.side_effect=errors.ClientError(status,{'error':{'message':'synthetic-test-only private synthetic draft'}})
+    with TestClient(createApp(BetaSettings.fromEnvironment())) as client:
+        request={'originalDraft':'The report remains preliminary.','audience':{'group':'Team'},'targetStyle':'Analytical'}
+        result=client.post('/api/adaptResponse',headers=auth(data[1]),json=request)
+        assert result.status_code==(429 if status==429 else 503)
+        assert 'synthetic-test-only' not in result.text and 'private synthetic draft' not in result.text
+        assert sdk.models.generate_content.call_count==1
+        control=client.app.state.betaControl
+        assert control.inference.acquire(blocking=False)
+        control.inference.release()
+
+
+@pytest.mark.parametrize('key',[' ','\t',' synthetic-test-only'])
+def testGeminiBetaRejectsWhitespaceCredentials(geminiBeta,monkeypatch,key):
+    _,factory,_=geminiBeta
+    monkeypatch.setenv('GEMINI_API_KEY',key)
+    with pytest.raises(ValueError,match='server-side API key'):BetaSettings.fromEnvironment()
+    factory.assert_not_called()
+
+
+def testGeminiBetaInferenceRateAndMissingRuntimeKey(geminiBeta,monkeypatch):
+    data,factory,sdk=geminiBeta
+    settings=replace(BetaSettings.fromEnvironment(),inferencesPerMinute=1)
+    with TestClient(createApp(settings)) as client:
+        request={'originalDraft':'The report remains preliminary.','audience':{'group':'Team'},'targetStyle':'Analytical'}
+        assert client.post('/api/adaptResponse',headers=auth(data[1]),json=request).status_code==200
+        assert client.post('/api/adaptResponse',headers=auth(data[1]),json=request).status_code==429
+        assert sdk.models.generate_content.call_count==1
+    factory.reset_mock()
+    monkeypatch.delenv('GEMINI_API_KEY')
+    with TestClient(createApp(settings)) as client:
+        result=client.post('/api/adaptResponse',headers=auth(data[1]),json=request)
+        assert result.status_code==503 and 'GEMINI_API_KEY' not in result.text
+        factory.assert_not_called()
+
+
+@pytest.mark.parametrize('provider',['ollama','gemini'])
+def testPublicBetaStartupNeedsNoCodeStore(betaData,monkeypatch,provider):
+    monkeypatch.setenv('BETA_ENABLED','true');monkeypatch.setenv('BETA_ACCESS_MODE','public')
+    monkeypatch.setenv('COMMUNICATION_PROVIDER',provider);monkeypatch.setenv('BETA_ALLOWED_ORIGINS',origin)
+    monkeypatch.delenv('BETA_CODE_FILE',raising=False)
+    monkeypatch.setenv('GEMINI_API_KEY','synthetic-test-only');monkeypatch.setenv('GEMINI_MODEL','gemini-3.5-flash-lite')
+    settings=BetaSettings.fromEnvironment()
+    assert settings.accessMode=='public' and settings.codeFile==''
+    with TestClient(createApp(settings)) as client:
+        response=client.get('/api/health',headers={'Origin':origin})
+        assert response.status_code==200 and response.json()['provider']==provider
+        assert response.json()['betaAccessMode']=='public' and response.json()['betaAccessVerified'] is False
+        assert client.get('/docs').status_code==404
+        assert client.get('/api/health',headers={'Origin':'https://evil.example'}).status_code==403
+        assert response.headers['cache-control']=='no-store'
+
+
+def testPublicBetaRetainsBodyAndRequestLimits(betaData,monkeypatch):
+    monkeypatch.setenv('COMMUNICATION_PROVIDER','ollama')
+    with clientFor(betaData,accessMode='public',maxRequestBytes=32,requestsPerMinute=2) as client:
+        assert client.post('/api/analyze',content='x'*33).status_code==413
+        assert client.get('/api/health').status_code==200
+        assert client.get('/api/health').status_code==429
+
+
+def testPublicGeminiUsesGuardedProviderAndGlobalInferenceLimit(geminiBeta):
+    data,_,sdk=geminiBeta
+    settings=replace(BetaSettings.fromEnvironment(),accessMode='public',codeFile='',inferencesPerMinute=1,trustCloudflareIp=True)
+    with TestClient(createApp(settings),client=('127.0.0.1',1000)) as client:
+        request={'originalDraft':'The report remains preliminary.','audience':{'group':'Team'},'targetStyle':'Analytical'}
+        first=client.post('/api/adaptResponse',headers={'CF-Connecting-IP':'192.0.2.1'},json=request)
+        assert first.status_code==200 and first.json()['validation']['status']=='reviewRequired'
+        second=client.post('/api/adaptResponse',headers={'CF-Connecting-IP':'192.0.2.2'},json=request)
+        assert second.status_code==429 and sdk.models.generate_content.call_count==1
+        control=client.app.state.betaControl
+        assert control.inference.acquire(blocking=False);control.inference.release()
+
+
+@pytest.mark.parametrize('mode',['','PUBLIC','publc'])
+def testUnknownBetaAccessModeFailsClosed(betaData,monkeypatch,mode):
+    monkeypatch.setenv('BETA_ENABLED','true');monkeypatch.setenv('COMMUNICATION_PROVIDER','ollama')
+    monkeypatch.setenv('BETA_CODE_FILE',str(betaData[0]));monkeypatch.setenv('BETA_ACCESS_MODE',mode)
+    with pytest.raises(ValueError,match='BETA_ACCESS_MODE'):BetaSettings.fromEnvironment()
