@@ -227,3 +227,7 @@ For the shortest path to the public HTTPS site, use the [hosting launch checklis
 ## Paused pre-launch release
 
 The current hosting target is **Render Free + the existing Netlify site**, with hosted AI generation disabled and no Gemini key required on the host. See [prelaunchDeployment.md](docs/prelaunchDeployment.md) for prepared settings, approval-controlled publication/deployment, hosted verification and later configuration-only paid activation. Local Ollama and free-tier Gemini manual testing remain separate. Render Free cold starts are expected; no paid hosting/billing or live AI is activated by these files.
+
+### Published pre-launch website
+
+The code-free pre-launch website is [ritmoagent.netlify.app](https://ritmoagent.netlify.app/), with the Render Free backend at [ritmo-api-x6p6.onrender.com](https://ritmo-api-x6p6.onrender.com/api/health). Hosted AI remains disabled and no Gemini key is installed on Render. [Pre-launch deployment notes](docs/prelaunchDeployment.md) describe later configuration-only activation. Free Render cold starts are expected. The repository's canonical location is now [rob4493/agentRitmo](https://github.com/rob4493/agentRitmo); the former agentEl URL redirects there.
