@@ -69,7 +69,9 @@ describe('Discover communication characteristics',()=>{
     expect(html).toContain('Select a style to see how to write for that reader.');
     expect(html).not.toContain('characteristics you may notice');
     expect(html).toContain('tabindex="0"');
-    expect(html.match(/aria-controls="styleCharacteristics"/g)).toHaveLength(2);
+    expect(html.match(/aria-controls="styleCharacteristics"/g)).toHaveLength(6);
+    expect(html.match(/aria-label="Show (Expressive|Amiable|Driver|Analytical) guidance"/g)).toHaveLength(4);
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect(html.match(/<li>/g)).toHaveLength(8);
     expect(html).toContain('aria-live="polite"');
     for(const characteristic of communicationStyles[0].characteristics) expect(html).toContain(characteristic.replaceAll('&','&amp;').replaceAll('"','&quot;'));

@@ -1,0 +1,101 @@
+/* Stage 3 only. All state, evidence and controls remain owned by existing components. */
+.unifiedWorkspace .composeWorkspace .composeIntro { margin:0; padding:12px 0 18px; }
+.unifiedWorkspace .composeWorkspace .composeIntro h1 { font-size:clamp(30px,3vw,40px); line-height:1.15; margin:0 0 10px; }
+.unifiedWorkspace .composeWorkspace .composeIntro h1 br { display:none; }
+.unifiedWorkspace .composeWorkspace .composeIntro h1 span::before { content:' '; }
+.unifiedWorkspace .composeWorkspace .composeContext { padding:16px 20px; gap:22px; margin:0 0 18px; grid-template-columns:minmax(0,1fr) minmax(250px,.8fr); align-items:start; }
+.unifiedWorkspace .composeWorkspace .composeContext>div { display:grid; grid-template-columns:1fr; gap:5px; }
+.unifiedWorkspace .composeWorkspace .composeContext .fieldHint { margin:0; font-size:11px; line-height:1.5; }
+.unifiedWorkspace .composeWorkspace .composeContext select { margin:0; min-height:42px; }
+.unifiedWorkspace .composeWorkspace .composeContext label { font-size:12px; }
+.unifiedWorkspace .composeWorkspace .composeContext summary { padding:8px 0; font-size:14px; }
+.unifiedWorkspace .composeWorkspace .composeContext pre { max-height:220px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; }
+.unifiedWorkspace .composeWorkspace .draftGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-items:stretch; }
+.unifiedWorkspace .composeWorkspace .draftPanel { border:1px solid #54858c; background:linear-gradient(130deg,#1a515844,transparent 70%),#0b2d38; border-radius:15px; overflow:hidden; }
+.unifiedWorkspace .composeWorkspace .draftHeading { padding:16px 18px; gap:12px; min-height:66px; }
+.unifiedWorkspace .composeWorkspace .draftHeading h2 { font-family:var(--fontBody); font-size:17px; margin:0; }
+.unifiedWorkspace .composeWorkspace .draftHeading>.icon { width:25px; height:25px; color:var(--teal); }
+.unifiedWorkspace .composeWorkspace .draftHeading :is(.inputBadge,.outputBadge) { font-size:10px; padding:5px 9px; }
+.unifiedWorkspace .composeWorkspace .draftInput { margin:0 18px; }
+.unifiedWorkspace .composeWorkspace .draftInput textarea { min-height:270px; height:290px; padding:16px; font-size:14px; line-height:1.75; border-color:#6b929b; background:#082630; }
+.unifiedWorkspace .composeWorkspace .improvedPanel .draftInput textarea { background:#0c3036; }
+.unifiedWorkspace .composeWorkspace .draftFooter { padding:10px 18px; gap:10px; font-size:11px; }
+.unifiedWorkspace .composeWorkspace :is(.generateRow,.outputNotice) { padding:12px 18px; min-height:64px; margin:0; }
+.unifiedWorkspace .composeWorkspace .generateRow p,.unifiedWorkspace .composeWorkspace .outputNotice p { font-size:11px; line-height:1.6; }
+.unifiedWorkspace .composeWorkspace .generateRow .button { min-height:44px; font-size:12px; padding:11px 14px; }
+.unifiedWorkspace .composeWorkspace .reviewJump { display:inline-block; margin:10px 0 0; font-size:12px; }
+.unifiedWorkspace .composeWorkspace .workspaceMessage { margin:10px 0; }
+.unifiedWorkspace .integratedReview.compactReview { margin-top:18px; border-top:1px solid #466773; padding-top:16px; }
+.unifiedWorkspace .integratedReview.compactReview>h2 { font-family:var(--fontEditorial); font-size:32px; margin:0 0 18px; }
+.unifiedWorkspace .integratedReview .reviewDashboard { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; align-items:start; }
+.unifiedWorkspace .integratedReview .reviewActivityPanel,.unifiedWorkspace .integratedReview .reviewSupportCard { min-width:0; padding:18px; border:1px solid #517c84; border-radius:14px; background:linear-gradient(125deg,#1d515b44,transparent 75%),#0a2d38; }
+.unifiedWorkspace .integratedReview .reviewActivityPanel { position:relative; border-color:#699b9e; padding:24px 28px; }
+.unifiedWorkspace .integratedReview .reviewActivityPanel>.reviewModuleHeading { padding-right:135px; margin-bottom:22px; }
+.unifiedWorkspace .integratedReview .reviewSupportGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; align-items:start; }
+.unifiedWorkspace .integratedReview .reviewModuleHeading { display:flex; gap:11px; align-items:center; margin:0 0 12px; }
+.unifiedWorkspace .integratedReview .reviewModuleHeading>.icon { width:25px; height:25px; flex:0 0 25px; color:var(--lessonAccent,var(--teal)); }
+.unifiedWorkspace .integratedReview .reviewModuleHeading h3 { font-size:15px; line-height:1.4; color:var(--lessonAccent,var(--teal)); margin:0; }
+.unifiedWorkspace .integratedReview .reviewSupportCard p { font-size:12px; line-height:1.65; margin:0 0 9px; }
+.unifiedWorkspace .integratedReview .reviewSupportCard h4 { font-size:14px; line-height:1.5; margin:0 0 9px; }
+.unifiedWorkspace .integratedReview .reviewSupportCard.learningSection { margin:0; border:1px solid #517c84; }
+.unifiedWorkspace .integratedReview .reviewSupportCard .observedComparison { padding:0; margin:0; border:0; background:none; }
+.unifiedWorkspace .integratedReview .reviewSupportCard .evidenceLabel { font-size:10px; }
+.unifiedWorkspace .integratedReview .reviewSupportCard blockquote { font-size:12px; padding-left:10px; margin:7px 0 0; line-height:1.6; overflow-wrap:anywhere; }
+.unifiedWorkspace .integratedReview .reviewSupportCard .coachingTakeaway { border:0; background:none; padding:0; }
+.unifiedWorkspace .integratedReview .reviewReaderGuide summary { font-size:12px; line-height:1.6; cursor:pointer; color:var(--text); }
+.unifiedWorkspace .integratedReview .reviewReaderGuide ul { padding-left:17px; margin:12px 0 0; }
+.unifiedWorkspace .integratedReview .reviewReaderGuide li { font-size:12px; margin:0 0 8px; line-height:1.6; }
+.unifiedWorkspace .integratedReview .reviewReaderGuide li::marker { color:var(--lessonAccent,var(--teal)); }
+.unifiedWorkspace .integratedReview .reviewActivityPanel .activityProgress { position:absolute; top:24px; right:28px; margin:0; font-size:12px; color:var(--muted); }
+.unifiedWorkspace .integratedReview .reviewActivityPanel .learningCheck { padding:12px 0 0; border:0; background:none; margin:12px 0; }
+.unifiedWorkspace .integratedReview .reviewActivityPanel .learningCheck legend { padding:0; font-size:20px; line-height:1.5; }
+.unifiedWorkspace .integratedReview .reviewActivityPanel .learningCheck p { font-size:13px; line-height:1.65; margin:10px 0; }
+.unifiedWorkspace .integratedReview .reviewActivityPanel .learningCheck blockquote { font-size:12px; margin:12px 0; padding-left:12px; line-height:1.65; }
+.unifiedWorkspace .integratedReview .reviewActivityPanel .learningChoices { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0; }
+.unifiedWorkspace .integratedReview .reviewActivityPanel .activityChoiceControl { display:flex; flex:1 1 220px; min-width:0; }
+.unifiedWorkspace .integratedReview .reviewActivityPanel .learningChoices button { flex:1; font-size:14px; line-height:1.55; min-height:44px; padding:11px 16px; }
+.unifiedWorkspace .integratedReview .reviewActivityPanel .learningChoices.expandedChoices { display:grid; grid-template-columns:1fr; }
+.unifiedWorkspace .integratedReview .reviewActivityPanel .activityChoice { display:flex; gap:20px; align-items:center; padding:14px 16px; border:1px solid #456b76; border-radius:10px; background:#10333e; }
+.unifiedWorkspace .integratedReview .reviewActivityPanel .activityChoice p { flex:1; margin:0; font-size:14px; line-height:1.7; white-space:pre-line; overflow-wrap:anywhere; }
+.unifiedWorkspace .integratedReview .reviewActivityPanel .activityChoice button { flex:0 0 auto; }
+.unifiedWorkspace .integratedReview .reviewActivityPanel .activityQuestion { font-size:16px; line-height:1.7; margin:15px 0; }
+.unifiedWorkspace .integratedReview .reviewActivityPanel .activityEvidence { padding:12px 16px; background:#123944; border-radius:0 9px 9px 0; white-space:pre-line; font-size:14px; line-height:1.75; margin:18px 0; }
+.unifiedWorkspace .integratedReview .reviewActivityPanel .activityFeedback { border-top:1px solid #41636d; padding:15px 0 0; font-size:14px; line-height:1.7; }
+.unifiedWorkspace .integratedReview .reviewActivityPanel nav { display:flex; justify-content:space-between; gap:16px; margin-top:20px; padding-top:15px; border-top:1px solid #41636d; }
+.unifiedWorkspace .integratedReview .reviewActivityPanel nav button { font-size:12px; min-height:42px; padding:10px 13px; }
+.unifiedWorkspace .integratedReview .reviewFinalPanel { display:block; margin:18px 0; padding:20px 22px; border:1px solid #557b86; border-radius:13px; background:#12394388; }
+.unifiedWorkspace .integratedReview .reviewFinalContent { min-width:0; }
+.unifiedWorkspace .integratedReview .reviewFinalContent p,.unifiedWorkspace .integratedReview .reviewFinalContent li { font-size:12px; line-height:1.6; margin:0 0 9px; }
+.unifiedWorkspace .integratedReview .finalConcerns { margin:10px 0; padding-left:18px; }
+.unifiedWorkspace .integratedReview .finalConcerns li { padding:10px 0; border-bottom:1px solid #456671; }
+.unifiedWorkspace .integratedReview .finalConcerns li:last-child { border-bottom:0; }
+.unifiedWorkspace .integratedReview .reviewUncertainty { padding:11px 14px; border-left:2px solid #8db9c4; background:#163b4666; color:var(--muted); }
+.unifiedWorkspace .integratedReview .workflowActions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:15px 0 0; border:0; border-top:1px solid #446873; border-radius:0; background:none; box-shadow:none; }
+.unifiedWorkspace .integratedReview .workflowActions .approvalActions { margin-left:auto; }
+.unifiedWorkspace .integratedReview .workflowActions .button { min-height:44px; font-size:12px; padding:11px 15px; }
+.unifiedWorkspace .integratedReview .workflowActions .approvalHint { flex-basis:100%; margin:0; font-size:11px; }
+.unifiedWorkspace .integratedReview .secondaryReviewActions { position:relative; }
+.unifiedWorkspace .integratedReview .secondaryReviewActions summary { font-size:12px; cursor:pointer; padding:10px; }
+.unifiedWorkspace .integratedReview .secondaryReviewActions[open] .actionGroup { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+@media(max-width:1100px) {
+ .unifiedWorkspace .integratedReview .reviewSupportGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:850px) {
+ .unifiedWorkspace .composeWorkspace .draftGrid,.unifiedWorkspace .composeWorkspace .composeContext,.unifiedWorkspace .integratedReview .reviewDashboard { grid-template-columns:1fr; }
+ .unifiedWorkspace .integratedReview .reviewSupportGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .unifiedWorkspace .integratedReview .reviewFinalPanel { grid-template-columns:1fr; gap:3px; }
+}
+@media(max-width:540px) {
+ .unifiedWorkspace .integratedReview .reviewSupportGrid { grid-template-columns:1fr; }
+ .unifiedWorkspace .composeWorkspace .draftHeading { padding:15px; gap:9px; }
+ .unifiedWorkspace .composeWorkspace .draftHeading h2 { font-size:15px; }
+ .unifiedWorkspace .composeWorkspace .draftInput { margin:0 14px; }
+ .unifiedWorkspace .composeWorkspace .draftInput textarea { height:280px; padding:13px; }
+ .unifiedWorkspace .integratedReview .reviewActivityPanel,.unifiedWorkspace .integratedReview .reviewSupportCard { padding:16px; }
+ .unifiedWorkspace .integratedReview .reviewActivityPanel .activityProgress { top:18px; right:16px; font-size:11px; }
+ .unifiedWorkspace .integratedReview .reviewActivityPanel>.reviewModuleHeading { padding-right:100px; }
+ .unifiedWorkspace .integratedReview .reviewActivityPanel .activityChoice { display:block; padding:13px; }
+ .unifiedWorkspace .integratedReview .reviewActivityPanel .activityChoice button { margin-top:12px; }
+ .unifiedWorkspace .integratedReview .workflowActions .approvalActions { margin-left:0; flex-wrap:wrap; }
+ .unifiedWorkspace .integratedReview .workflowActions .actionGroup { flex-wrap:wrap; }
+}

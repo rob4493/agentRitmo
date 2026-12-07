@@ -7,15 +7,15 @@
   --fontEditorial:Georgia,'Times New Roman',serif;
   font-family:var(--fontBody);
   color-scheme:dark;
-  --surface:#102b3d;
-  --surfaceRaised:#16384b;
-  --editor:#0a2131;
-  --editorSuggested:#0d2b38;
-  --text:#e4eef5;
-  --muted:#b3cbd9;
-  --border:#365264;
-  --teal:#88ddd9;
-  --tealDark:#a2e9df;
+  --surface:#0d303c;
+  --surfaceRaised:#123b47;
+  --editor:#08252f;
+  --editorSuggested:#0d3037;
+  --text:#edf4f5;
+  --muted:#bed1d6;
+  --border:#345762;
+  --teal:#8ce2da;
+  --tealDark:#a6e8e0;
   --radius:14px;
   --warning:#ffdc99;
   --warningSurface:#372f22;
@@ -82,23 +82,6 @@
 .unifiedWorkspace .workspaceService summary { cursor:pointer; }
 .unifiedWorkspace .stageStep:disabled { opacity:.55; }
 .unifiedWorkspace .stageStep.isActive { opacity:1; }
-/* No automatic rotation: deliberate arrows, keyboard input and horizontal touch gestures only. */
-.unifiedWorkspace .featuredCarousel { border:1px solid var(--styleAccent); border-radius:20px; background:linear-gradient(130deg,var(--styleTint),var(--surface) 65%); box-shadow:0 0 30px var(--styleGlow); overflow:hidden; }
-.unifiedWorkspace .styleCharacteristics { display:block; min-height:480px; margin:0; padding:40px clamp(22px,4vw,60px); border:0; background:transparent; border-radius:0; touch-action:pan-y pinch-zoom; }
-.unifiedWorkspace .featuredStyleContent { display:grid; grid-template-columns:minmax(220px,.8fr) minmax(0,1.3fr); gap:clamp(24px,4vw,64px); }
-.unifiedWorkspace .characteristicsHeading h3 { font-family:Georgia,'Times New Roman',serif; color:var(--styleAccent); font-size:clamp(32px,4vw,48px); margin:4px 0 16px; }
-.unifiedWorkspace .characteristicsIcon { width:58px; height:58px; border-radius:16px; }
-.unifiedWorkspace .characteristicsIcon .icon { width:34px; height:34px; }
-.unifiedWorkspace .characteristicsHeading .selectedStyleDescription { color:var(--text); font-size:18px; line-height:1.6; text-transform:none; letter-spacing:0; margin-bottom:20px; }
-.unifiedWorkspace .styleCharacteristics ul { display:block; padding-left:24px; margin:0; font-size:18px; line-height:1.7; }
-.unifiedWorkspace .styleCharacteristics li { margin:0 0 13px; padding-left:5px; color:var(--text); }
-.unifiedWorkspace .styleCharacteristics li::marker { color:var(--styleAccent); }
-.unifiedWorkspace .carouselNavigation { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:20px clamp(16px,4vw,60px); margin:0; border-top:1px solid var(--border); background:#071b2b55; }
-.unifiedWorkspace .carouselNavigation button { min-height:46px; border:1px solid var(--border); color:var(--text); background:var(--surfaceRaised); border-radius:10px; padding:10px 16px; }
-.unifiedWorkspace .carouselNavigation button:hover { border-color:var(--styleAccent); }
-.unifiedWorkspace .carouselPosition { color:var(--styleAccent); font-size:15px; white-space:nowrap; }
-.unifiedWorkspace .discoverExplorer { margin-top:24px; }
-.unifiedWorkspace .styleCharacteristics:focus-visible { outline:3px solid var(--styleAccent); outline-offset:-5px; }
 @media(max-width:1000px) {
   .unifiedWorkspace .summaryGrid { grid-template-columns:1fr; }
   .unifiedWorkspace .reviewPanel { position:static; max-height:none; }
@@ -190,3 +173,147 @@
 .learningChoices button[aria-pressed="true"] { outline:2px solid var(--lessonAccent); outline-offset:2px; }
 .finalConcerns { padding-left:22px; }
 .finalConcerns li { margin:8px 0; overflow-wrap:anywhere; }
+
+/* Visual refinement: one restrained navy/teal language for the whole journey. */
+.unifiedWorkspace {
+  background:radial-gradient(ellipse at 85% 12%,#0d4852 0,transparent 45%),radial-gradient(ellipse at 5% 75%,#0b3945 0,transparent 42%),#041e29;
+}
+.unifiedWorkspace::before { background:url('/brand/workspaceWaves.svg') center top/100% 100% no-repeat; opacity:1; }
+.unifiedWorkspace::after { display:none; }
+.unifiedWorkspace .appHeader { min-height:76px; padding:14px max(24px,calc((100vw - 1240px)/2)); gap:22px; background:#031b25bb; border-color:#2c505a; }
+.unifiedWorkspace .workspace { max-width:1296px; padding:14px 28px 0; }
+.unifiedWorkspace .brandButton { font-size:27px; }
+.unifiedWorkspace .workspaceName { font-size:16px; }
+.unifiedWorkspace .workspaceName small { font-size:12px; }
+.unifiedWorkspace .privacyDisclosure { color:var(--muted); margin:0 0 12px; font-size:12px; }
+.privacyDisclosure summary { display:flex; align-items:center; gap:7px; width:fit-content; cursor:pointer; padding:6px 0; }
+.privacyDisclosure summary::after { content:'+'; margin-left:5px; color:var(--teal); }
+.privacyDisclosure[open] summary::after { content:'−'; }
+.privacyDisclosure summary .icon { width:16px; height:16px; color:var(--teal); }
+.privacyDisclosure>p { max-width:100%; padding:12px 16px; border:1px solid var(--border); border-radius:10px; background:var(--editor); line-height:1.6; margin:4px 0 10px; }
+.unifiedWorkspace .launchNotice { display:flex; align-items:center; gap:10px; margin:0 0 14px; padding:10px 14px; border:1px solid #a98c4c; border-radius:10px; background:#8b722519; color:#f1e4be; font-size:13px; line-height:1.5; }
+.launchNotice>.icon { color:#ead185; width:18px; height:18px; }
+.unifiedWorkspace .stageProgress { gap:32px; margin:0 0 12px; }
+.unifiedWorkspace .stageStep { padding:10px 2px 13px; min-height:55px; }
+.unifiedWorkspace .stageStep strong { font-size:14px; }
+.unifiedWorkspace .stageStep small { color:#9dbfc7; font-size:11px; }
+.unifiedWorkspace .stageStep.isActive { box-shadow:0 9px 16px -16px #8ce2da; border-bottom-color:#8ce2da; }
+.unifiedWorkspace .stageNumber { width:28px; height:28px; }
+.unifiedWorkspace .discoverLead.academicLead.perspectiveHero { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); align-items:center; gap:30px; padding:24px 0 14px; overflow:visible; }
+.unifiedWorkspace .perspectiveHero .discoverHero { max-width:none; position:relative; z-index:1; }
+.unifiedWorkspace .perspectiveHero .discoverHero h1 { font-size:clamp(34px,3.4vw,46px); line-height:1.08; letter-spacing:-.9px; margin:0 0 15px; }
+.unifiedWorkspace .discoverHero>.eyebrow { text-transform:uppercase; font-size:10px; letter-spacing:1.4px; color:#c5dfdf; margin-bottom:10px; }
+.unifiedWorkspace .perspectiveHero .discoverHero>p:not(.eyebrow) { font-size:15px; line-height:1.6; max-width:570px; margin-bottom:18px; }
+.perspectiveArtwork { min-width:0; position:relative; align-self:stretch; display:grid; place-items:center; }
+.unifiedWorkspace .perspectiveIllustration { position:relative; inset:auto; width:100%; height:310px; opacity:1; z-index:auto; object-fit:contain; }
+.unifiedWorkspace .primaryButton { background:linear-gradient(130deg,#9ce8dd,#62c9c1); color:#082b34; border-color:#a4e9df; box-shadow:0 3px 12px #00161e40; font-weight:700; }
+.unifiedWorkspace .primaryButton:hover:not(:disabled) { background:#b0f0e6; border-color:#cdf8f0; }
+.unifiedWorkspace .primaryButton:disabled { opacity:.55; }
+.unifiedWorkspace .researchReference { display:flex; gap:18px; align-items:center; padding:15px 20px; border:1px solid #46636c; border-radius:14px; background:#0e2f3aa8; margin:0; }
+.referenceIcon { display:grid; place-items:center; width:44px; height:44px; flex:0 0 44px; color:var(--teal); border:1px solid #557c83; border-radius:10px; }
+.referenceIcon .icon { width:25px; height:25px; }
+.unifiedWorkspace .researchLabel { font-size:10px; color:var(--teal); text-transform:uppercase; letter-spacing:1.8px; margin:0 0 5px; }
+.unifiedWorkspace .researchReference blockquote { color:#d2e1e4; font-size:12px; line-height:1.65; margin:0; }
+.unifiedWorkspace .discoverExplorer { margin-top:21px; }
+.unifiedWorkspace .explorerHeading { margin-bottom:15px; }
+.unifiedWorkspace .explorerHeading .eyebrow { text-transform:uppercase; color:var(--teal); font-size:10px; letter-spacing:1.6px; margin:0 0 5px; }
+.unifiedWorkspace .explorerHeading h2 { font-family:var(--fontEditorial); font-size:30px; margin:0 0 5px; }
+.unifiedWorkspace .styleIntroduction { font-size:14px; margin:0; }
+.unifiedWorkspace .featuredCarousel { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; column-gap:14px; align-items:center; border:0; border-radius:0; background:none; box-shadow:none; overflow:visible; }
+.unifiedWorkspace .styleCharacteristics { display:block; grid-column:2; min-width:0; min-height:230px; border:1px solid var(--styleAccent); border-radius:18px; padding:26px 28px; background:linear-gradient(115deg,var(--styleTint),#0d303c 43%,#0a2935); box-shadow:0 8px 24px #00151e35; }
+.unifiedWorkspace .featuredStyleContent { display:grid; grid-template-columns:minmax(240px,.85fr) minmax(0,1.65fr); gap:28px; align-items:center; animation:styleReveal .18s ease-out; }
+.unifiedWorkspace .characteristicsHeading { display:flex; align-items:flex-start; gap:18px; min-width:0; }
+.unifiedWorkspace .characteristicsHeading>div { min-width:0; }
+.unifiedWorkspace .characteristicsHeading h3 { font-size:clamp(30px,3vw,40px); line-height:1.1; margin:3px 0 9px; }
+.unifiedWorkspace .characteristicsHeading p:first-child { font-size:9px; text-transform:uppercase; letter-spacing:1.6px; color:#d7e5e7; margin-bottom:6px; }
+.unifiedWorkspace .characteristicsHeading .selectedStyleDescription { font-size:14px; line-height:1.55; margin:0 0 7px; color:var(--text); }
+.unifiedWorkspace .characteristicsHeading span:not(.characteristicsIcon) { color:var(--muted); font-size:12px; line-height:1.6; }
+.unifiedWorkspace .characteristicsIcon { width:52px; height:58px; flex:0 0 52px; border:1px solid var(--styleAccent); border-radius:12px; background:#0726304d; color:var(--styleAccent); }
+.unifiedWorkspace .characteristicsIcon .icon { width:31px; height:31px; }
+.unifiedWorkspace .styleCharacteristics ul { display:block; columns:2; column-gap:32px; padding:0 0 0 24px; margin:0; border-left:1px solid #8aa7ac55; font-size:13px; line-height:1.6; }
+.unifiedWorkspace .styleCharacteristics li { break-inside:avoid; margin:0 0 9px 16px; padding-left:3px; color:var(--text); font-size:13px; line-height:1.6; }
+.unifiedWorkspace .styleCharacteristics li::marker { color:var(--styleAccent); }
+.unifiedWorkspace .carouselArrow { display:grid; place-items:center; width:44px; height:44px; padding:0; border:1px solid #68b9b8; border-radius:50%; background:#0d3b46; color:#e7f9f7; font-size:22px; transition:background .15s,border-color .15s; }
+.unifiedWorkspace .carouselArrow:hover { background:#18525b; border-color:var(--styleAccent); }
+.previousArrow { grid-column:1; grid-row:1; }
+.nextArrow { grid-column:3; grid-row:1; }
+.unifiedWorkspace .carouselNavigation { grid-column:1/-1; justify-content:center; gap:16px; padding:3px 0 0; border:0; background:none; margin:0; }
+.carouselDots { display:flex; align-items:center; }
+.unifiedWorkspace .carouselDots button { display:grid; place-items:center; min-height:44px; width:34px; border:0; border-radius:8px; padding:0; background:transparent; }
+.carouselDots button span { display:block; width:9px; height:9px; border-radius:50%; background:#72959f; transition:background .15s,transform .15s; }
+.carouselDots button[aria-pressed='true'] span { background:var(--styleAccent); transform:scale(1.2); }
+.unifiedWorkspace .carouselPosition { border-left:1px solid #56717a; padding-left:16px; font-size:13px; letter-spacing:.5px; color:#dce9eb; }
+.discoverFootnotes { display:flex; align-items:baseline; flex-wrap:wrap; gap:10px 22px; margin:2px 0 12px; }
+.unifiedWorkspace .journeyCaution { flex:1 1 600px; margin:0; color:var(--muted); font-size:11px; line-height:1.6; }
+.unifiedWorkspace .discoverNotes { flex:0 1 auto; margin:0; font-size:12px; }
+.discoverNotes[open] { flex-basis:100%; }
+.unifiedWorkspace .workspaceFooter { margin-top:18px; padding:15px 0 19px; border-top:1px solid #3b6069; font-size:11px; color:#b7cfd5; }
+/* Editor and learning surfaces share the palette, while source and output remain distinct. */
+.unifiedWorkspace .panel { background:linear-gradient(130deg,#17434a35,transparent 70%),#0b2b37; border-color:#3d606a; border-radius:16px; box-shadow:0 6px 20px #00151e24; }
+.unifiedWorkspace .workspaceIntro { margin:12px 0 7px; padding:14px 0 16px; }
+.unifiedWorkspace .workspaceIntro h1 { font-size:clamp(32px,3.5vw,45px); margin-bottom:12px; }
+.unifiedWorkspace .readerAnalysisGrid { gap:22px; }
+.unifiedWorkspace .readerInput,.unifiedWorkspace .readerResults { padding:24px; border-radius:16px; }
+.unifiedWorkspace :is(textarea,input,select) { color:var(--text); background:var(--editor); border-color:#54757f; border-radius:10px; }
+.unifiedWorkspace textarea { line-height:1.75; font-size:15px; padding:18px; }
+.unifiedWorkspace textarea::placeholder { color:#a9c3ca; opacity:1; }
+.unifiedWorkspace .readerInput textarea { height:300px; min-height:240px; }
+.unifiedWorkspace .draftInput textarea { min-height:300px; }
+.unifiedWorkspace .improvedPanel .draftInput textarea { background:var(--editorSuggested); }
+.unifiedWorkspace .readerGuidance { background:#123640; border-color:#4f747e; }
+.unifiedWorkspace .readerGuidance li { color:var(--text); }
+.unifiedWorkspace .learningCheck { background:#092833; border-color:#55727d; padding:15px 17px; border-radius:12px; }
+.unifiedWorkspace .learningChoices { gap:10px; }
+.unifiedWorkspace .learningChoices button { color:var(--text); background:#153d49; border:1px solid #5f808a; border-radius:10px; padding:13px 15px; line-height:1.6; }
+.unifiedWorkspace .learningChoices button[aria-pressed='true'] { border-color:var(--lessonAccent); background:#1a4650; outline:1px solid var(--lessonAccent); outline-offset:2px; }
+.unifiedWorkspace :is(button,a,summary,textarea,input,select,[tabindex]):focus-visible { outline:3px solid #eed388; outline-offset:4px; }
+@keyframes styleReveal { from { opacity:.4; transform:translateY(3px); } to { opacity:1; transform:translateY(0); } }
+@media(max-width:1100px) {
+ .unifiedWorkspace .featuredStyleContent { grid-template-columns:minmax(230px,.8fr) minmax(0,1fr); gap:22px; }
+ .unifiedWorkspace .styleCharacteristics ul { columns:1; }
+ .unifiedWorkspace .perspectiveIllustration { height:290px; }
+ .unifiedWorkspace .appHeader { padding-inline:24px; }
+}
+@media(max-width:760px) {
+ .unifiedWorkspace .workspace { padding:10px 16px 0; }
+ .unifiedWorkspace .appHeader { padding:13px 16px; gap:12px; flex-wrap:wrap; }
+ .unifiedWorkspace .brandButton { font-size:24px; }
+ .unifiedWorkspace .brandButton img { width:36px; height:36px; }
+ .unifiedWorkspace .headerDivider { height:30px; }
+ .unifiedWorkspace .workspaceName { font-size:12px; flex:1; }
+ .unifiedWorkspace .workspaceName small { font-size:10px; }
+ .unifiedWorkspace .discoverService { margin-left:auto; }
+ .unifiedWorkspace .stageProgress { gap:12px; }
+ .unifiedWorkspace .stageStep { gap:7px; padding:9px 0 12px; }
+ .unifiedWorkspace .stageStep strong { font-size:11px; }
+ .unifiedWorkspace .stageStep small { display:none; }
+ .unifiedWorkspace .stageNumber { width:24px; height:24px; font-size:11px; }
+ .unifiedWorkspace .discoverLead.academicLead.perspectiveHero { grid-template-columns:1fr; gap:0; padding:20px 0 8px; }
+ .unifiedWorkspace .perspectiveHero .discoverHero h1 { font-size:clamp(32px,8vw,42px); }
+ .unifiedWorkspace .perspectiveHero .discoverHero>p:not(.eyebrow) { font-size:14px; }
+ .unifiedWorkspace .perspectiveArtwork { height:180px; margin:5px 0 -8px; }
+ .unifiedWorkspace .perspectiveIllustration { height:215px; width:min(100%,400px); opacity:.9; }
+ .unifiedWorkspace .researchReference { padding:14px; gap:12px; align-items:flex-start; }
+ .referenceIcon { width:32px; height:38px; flex-basis:32px; border:0; }
+ .unifiedWorkspace .researchReference blockquote { font-size:12px; }
+ .unifiedWorkspace .explorerHeading h2 { font-size:27px; }
+ .unifiedWorkspace .featuredCarousel { grid-template-columns:44px minmax(0,1fr) 44px; gap:0 8px; }
+ .unifiedWorkspace .styleCharacteristics { grid-column:1/-1; grid-row:1; min-height:0; padding:23px 20px; }
+ .unifiedWorkspace .featuredStyleContent { grid-template-columns:1fr; gap:20px; }
+ .unifiedWorkspace .characteristicsHeading { gap:15px; }
+ .unifiedWorkspace .characteristicsHeading h3 { font-size:34px; }
+ .unifiedWorkspace .styleCharacteristics ul { border-left:0; border-top:1px solid #8aa7ac55; padding:18px 0 0 17px; columns:1; }
+ .unifiedWorkspace .styleCharacteristics li { margin:0 0 9px; font-size:14px; }
+ .unifiedWorkspace .previousArrow { grid-column:1; grid-row:2; }
+ .unifiedWorkspace .nextArrow { grid-column:3; grid-row:2; }
+ .unifiedWorkspace .carouselNavigation { grid-column:2; grid-row:2; gap:8px; padding:4px 0; }
+ .unifiedWorkspace .carouselDots button { width:30px; padding:0; }
+ .unifiedWorkspace .carouselPosition { font-size:12px; padding-left:8px; }
+ .unifiedWorkspace .readerInput,.unifiedWorkspace .readerResults { padding:20px; }
+ .unifiedWorkspace :is(.draftGrid,.readerAnalysisGrid) { gap:18px; }
+ .unifiedWorkspace .draftInput textarea { min-height:280px; }
+ .unifiedWorkspace .workspaceFooter { gap:7px; flex-wrap:wrap; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .unifiedWorkspace *, .unifiedWorkspace *::before, .unifiedWorkspace *::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
+}

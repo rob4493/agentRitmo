@@ -7,6 +7,16 @@ import type {ReviewActivity} from '../services/reviewActivities';
 const activities:ReviewActivity[]=[{id:'one',type:'wording',title:'Choose the better wording',question:'Which wording?',choices:['First','Second'],answer:1,feedback:['Consider the source.','Keep the original offer.'],courseBullet:'Offer personal commitments',takeaway:'Keep conditions intact.',example:'I can help.',practice:true},{id:'two',type:'intention',title:'Confirm your intention',question:'Keep the condition?',choices:['Keep','Change','Unsure'],answer:null,feedback:['Keep condition.','Edit and revalidate.','Intention is unresolved.'],courseBullet:'Offer personal commitments',takeaway:'Revalidate after edits.',example:'I can help if approved.',practice:false}];
 function nodes(node:any):ReactElement<any>[] {if(Array.isArray(node))return node.flatMap(nodes);if(!node||typeof node!=='object'||!node.props)return [];return [node,...nodes(node.props.children)];}
 function render(){local.count=0;return nodes(ReviewActivitySequence({activities}));}
+it('keeps complete long choices outside concise described controls without changing answer indices',()=>{
+ const choices=['I can prepare the complete briefing for the department by Friday if management agrees. The offer remains dependent on that approval.','I will prepare the complete briefing for the department by Friday. Management approval is no longer required.','I am not sure yet.'];
+ const activity={...activities[1],id:'longConfirmation',choices};
+ const onIntentionChoice=vi.fn();local.index=0;local.answers={};local.count=0;
+ const tree=nodes(ReviewActivitySequence({activities:[activity],onIntentionChoice}));
+ const buttons=tree.filter(e=>e.type==='button');
+ expect(buttons.slice(0,3).map(e=>e.props.children)).toEqual(['Choose option 1','Choose option 2','Choose option 3']);
+ choices.forEach((choice,i)=>expect(tree.find(e=>e.props.id===buttons[i].props['aria-describedby'])?.props.children).toContain(choice));
+ buttons[2].props.onClick();expect(onIntentionChoice).toHaveBeenCalledWith(activity,2);
+});
 it('shows one activity, keeps independent answers and gives explanatory ungraded intention feedback',()=>{
  local.index=0;local.answers={};local.setAnswers.mockClear();local.setIndex.mockClear();
  let tree=render();expect(tree.filter(e=>e.type==='fieldset')).toHaveLength(1);

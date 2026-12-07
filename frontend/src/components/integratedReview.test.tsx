@@ -2,6 +2,7 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {it,expect} from 'vitest';
 import {IntegratedReview} from './integratedReview';
+import {communicationStyles} from './discoverScreen';
 import type {Finding,ValidationResult,ImprovementResult} from '../types/contracts';
 const source='I can send the report.',output='I will send the report.';
 const finding:Finding={category:'commitmentStrengthChanged',severity:'warning',reviewMethod:'deterministic',explanation:'Raw technical explanation',sourceEvidence:source,generatedText:output,suggestedAction:'Check'};
@@ -11,6 +12,17 @@ it.each(['Analytical','Amiable','Driver','Expressive'] as const)('retains one le
  const html=renderToStaticMarkup(<IntegratedReview {...props} targetStyle={style}/>);
  expect(html).toContain('What you learned');expect(html).toContain('Activity 1 of');expect(html.match(/<fieldset/g)).toHaveLength(1);expect(html).toContain('Course connection:');expect(html).toContain('Final review');expect(html).toContain('Approve response');
  for(const removed of ['Advanced diagnostics','Detailed preservation checks','Raw technical explanation','Private diagnostic limitation','More learning'])expect(html).not.toContain(removed);
+});
+it.each(communicationStyles)('keeps the dashboard modular and every approved $name guide statement',style=>{
+ const html=renderToStaticMarkup(<IntegratedReview {...props} targetStyle={style.name as 'Expressive'|'Amiable'|'Driver'|'Analytical'}/>);
+ expect(html.match(/reviewSupportCard/g)).toHaveLength(4);
+ expect(html.match(/<fieldset/g)).toHaveLength(1);
+ expect(html).toContain('reviewActivityPanel');expect(html).toContain('reviewFinalPanel');
+ expect(html).toContain('aria-label="Writing focus"');expect(html).toContain('aria-label="Reader guide"');
+ for(const point of style.characteristics){
+  const escaped=point.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll("'",'&#x27;');
+  expect(html).toContain(`<li>${escaped}</li>`);
+ }
 });
 it('keeps independent material concerns visible without capping them or mutating findings',()=>{
  const findings=Array.from({length:12},(_,i)=>({...finding,sourceEvidence:`I can send report ${i}.`,generatedText:`I will send report ${i}.`}));
