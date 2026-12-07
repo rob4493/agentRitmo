@@ -39,3 +39,23 @@ it('preserves panel order and uses only supported observations',()=>{
  for(let i=1;i<headings.length;i++)expect(html.indexOf(headings[i])).toBeGreaterThan(html.indexOf(headings[i-1]));
  expect(html.match(/<blockquote>/g)).toHaveLength(1);expect(html).toContain('<blockquote>the impact</blockquote>');expect(html).not.toContain('Your reviewed choice');expect(html).not.toContain('Not reviewed yet');
 });
+
+it('uses four independent completed panels and preserves every style guide',()=>{
+ for(const style of ['Expressive','Amiable','Driver','Analytical'] as const){
+  const reader=receiveAnalysis({primaryStyle:style,uncertainty:'tentative',observations:[],explanation:'',limitations:[]});
+  const html=renderToStaticMarkup(<UnderstandScreen receivedEmail="Synthetic input" disabled={false} analyzing={false} reader={reader} onChange={()=>{}} onAnalyze={()=>{}}/>);
+  expect(html.match(/readerAnalysisCard/g)).toHaveLength(4);
+  expect(html).toContain(`style${style}`);expect(html).toContain('Reader guide');
+  expect(html).not.toContain('panel readerResults');
+ }
+});
+
+it('retains loading, mixed and inconclusive states without invented evidence',()=>{
+ const loading=renderToStaticMarkup(<UnderstandScreen receivedEmail="Test" disabled={true} analyzing={true} reader={initialReader} onChange={()=>{}} onAnalyze={()=>{}}/>);
+ expect(loading).toContain('aria-busy="true"');expect(loading).toContain('Examining the writing sample');expect(loading).toContain('Analyzing…');
+ for(const uncertainty of ['mixed','insufficientEvidence'] as const){
+  const reader=receiveAnalysis({primaryStyle:null,uncertainty,observations:[],explanation:'',limitations:[]});
+  const html=renderToStaticMarkup(<UnderstandScreen receivedEmail="Test" disabled={false} analyzing={false} reader={reader} onChange={()=>{}} onAnalyze={()=>{}}/>);
+  expect(html).toContain('Inconclusive');expect(html).toContain('No verified observations');expect(html).not.toContain('Reader guide');expect(html).not.toContain('<blockquote>');
+ }
+});

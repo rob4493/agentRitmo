@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none" preserveAspectRatio="none">
+ <defs><linearGradient id="flow" x1="0" y1="0" x2="1500" y2="850" gradientUnits="userSpaceOnUse"><stop stop-color="#37c9c2" stop-opacity=".14"/><stop offset=".5" stop-color="#12616b" stop-opacity=".03"/><stop offset="1" stop-color="#35b9bf" stop-opacity=".12"/></linearGradient></defs>
+ <path d="M-80 170C220 520 420 370 790 355S1390 245 1680 90V335C1240 125 1240 620 750 525S140 460-80 385Z" fill="url(#flow)"/>
+ <path d="M-80 302C220 520 420 370 790 355S1390 245 1680 90" stroke="#56c8c3" stroke-opacity=".15"/>
+ <path d="M-100 805C290 825 415 1110 850 918S1320 906 1670 766V1100H-100Z" fill="url(#flow)"/>
+ <path d="M-100 805C290 825 415 1110 850 918S1320 906 1670 766" stroke="#60c3c6" stroke-opacity=".22"/>
+</svg>

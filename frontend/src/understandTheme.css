@@ -1,0 +1,67 @@
+/* Understand only: shared tokens, independent compact analysis panels. */
+.unifiedWorkspace .readerScreen .workspaceIntro { padding:12px 0 18px; margin:0; }
+.unifiedWorkspace .readerScreen .workspaceIntro h1 { font-size:clamp(30px,3vw,40px); line-height:1.15; margin:0 0 10px; }
+.unifiedWorkspace .readerScreen .workspaceIntro>div { width:100%; }
+.unifiedWorkspace .readerScreen .workspaceIntro p { margin-bottom:0; }
+.unifiedWorkspace .readerScreen .workspaceIntro .eyebrow { margin-bottom:7px; }
+.unifiedWorkspace .readerScreen .readerAnalysisGrid { grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr); gap:22px; align-items:start; }
+.unifiedWorkspace .readerScreen .readerInput { padding:22px; border:1px solid #54858c; background:linear-gradient(135deg,#19535766,transparent 65%),#0b2d38; }
+.readerScreen .readerInputHeading { display:flex; gap:16px; align-items:flex-start; margin-bottom:20px; }
+.unifiedWorkspace .readerScreen .readerInputHeading label { font-size:18px; font-weight:700; line-height:1.4; }
+.unifiedWorkspace .readerScreen .readerInputHeading .fieldHint { margin:7px 0 0; font-size:12px; }
+.readerScreen .readerPanelIcon { display:grid; place-items:center; flex:0 0 44px; width:44px; height:44px; border:1px solid #6da5aa; border-radius:11px; background:#0c3a4366; color:var(--teal); }
+.readerScreen .readerPanelIcon svg { width:27px; height:27px; }
+.unifiedWorkspace .readerScreen .readerInput textarea { width:100%; height:330px; min-height:250px; margin:0; padding:18px; font-size:14px; line-height:1.75; border-color:#7199a0; background:#072630; }
+.unifiedWorkspace .readerScreen .readerInputActions { display:flex; flex-wrap:nowrap; gap:12px; margin:14px 0 16px; font-size:12px; }
+.readerScreen .readerInputActions>span { white-space:nowrap; }
+.unifiedWorkspace .readerScreen .readerInputActions button { font-size:13px; padding:12px 15px; min-height:44px; }
+.readerScreen .readerProcessing { display:flex; align-items:flex-start; gap:10px; }
+.readerScreen .readerProcessing>.icon { color:var(--teal); width:18px; height:18px; flex:0 0 18px; margin-top:2px; }
+.unifiedWorkspace .readerScreen .readerProcessing p { margin:0; font-size:11px; line-height:1.65; }
+.unifiedWorkspace .readerScreen .readerResults { display:flex; flex-direction:column; gap:12px; padding:0; background:none; border:0; border-radius:0; box-shadow:none; min-width:0; }
+.readerScreen .readerResults>div[role='status']:empty { display:none; }
+.unifiedWorkspace .readerScreen .readerResults>div[role='status'] p { margin:0; padding:12px 15px; border:1px solid var(--border); border-radius:10px; background:var(--editor); }
+.unifiedWorkspace .readerScreen .readerAnalysisCard { display:flex; align-items:flex-start; gap:16px; border:1px solid #527b83; border-radius:14px; background:linear-gradient(120deg,#1e555c44,transparent 65%),#0b2e3a; padding:17px 19px; margin:0; min-width:0; }
+.readerScreen .readerCardContent { flex:1; min-width:0; }
+.unifiedWorkspace .readerScreen .readerResults p { font-size:13px; line-height:1.6; margin:0; }
+.unifiedWorkspace .readerScreen .readerResults h3 { margin:0 0 10px; font-size:12px; line-height:1.5; letter-spacing:1.2px; text-transform:uppercase; color:var(--text); }
+.unifiedWorkspace .readerScreen .readerSuggestion { align-items:center; border-color:var(--styleAccent,#527b83); background:linear-gradient(105deg,var(--styleTint,#16434b),#0b2e3a 65%); }
+.readerScreen .readerSuggestion .readerPanelIcon { color:var(--styleAccent,var(--teal)); border-color:var(--styleAccent,#6da5aa); }
+.readerScreen .readerSuggestionName { flex:0 1 190px; min-width:0; }
+.unifiedWorkspace .readerScreen .readerSuggestion .eyebrow { font-size:9px; letter-spacing:1.3px; color:var(--text); margin:0 0 4px; }
+.unifiedWorkspace .readerScreen .readerSuggestion h2 { margin:0; font-size:30px; line-height:1.15; }
+.unifiedWorkspace .readerScreen .readerSuggestion>p { flex:1; border-left:1px solid #63828b; padding-left:16px; font-size:12px; }
+.unifiedWorkspace .readerScreen .readerObservations { margin:0; padding-left:17px; }
+.unifiedWorkspace .readerScreen .readerObservations li { padding-left:3px; margin:0 0 10px; }
+.readerScreen .readerObservations li::marker { color:var(--styleAccent,var(--teal)); }
+.unifiedWorkspace .readerScreen .readerObservations blockquote { margin:5px 0 0 8px; padding:0 0 0 12px; border-left:2px solid var(--styleAccent,var(--teal)); color:#dce9eb; font-size:12px; line-height:1.6; font-style:italic; overflow-wrap:anywhere; }
+.unifiedWorkspace .readerScreen .readerResults .fieldHint { font-size:11px; color:var(--muted); line-height:1.6; }
+.readerScreen .readerFocus .readerPanelIcon { color:#ecd283; border-color:#b7a363; }
+.unifiedWorkspace .readerScreen .readerGuidance { border-left:1px solid #527b83; }
+.unifiedWorkspace .readerScreen .readerGuideLabel { text-transform:uppercase; letter-spacing:1.4px; font-size:10px; font-weight:700; color:var(--teal); margin-bottom:5px; }
+.unifiedWorkspace .readerScreen .readerGuidance h3 { text-transform:none; letter-spacing:0; font-size:13px; margin-bottom:10px; color:var(--text); }
+.unifiedWorkspace .readerScreen .readerGuidance ul { display:block; columns:2; column-gap:28px; margin:0; padding-left:16px; }
+.unifiedWorkspace .readerScreen .readerGuidance li { break-inside:avoid; margin:0 0 8px; padding-left:2px; font-size:12px; line-height:1.6; color:var(--text); }
+.readerScreen .readerGuidance li::marker { color:var(--styleAccent,var(--teal)); }
+@media(max-width:1100px) {
+ .unifiedWorkspace .readerScreen .readerSuggestion { flex-wrap:wrap; }
+ .readerScreen .readerSuggestionName { flex:1; }
+ .unifiedWorkspace .readerScreen .readerSuggestion>p { flex-basis:100%; border-left:0; border-top:1px solid #63828b66; padding:10px 0 0; }
+ .unifiedWorkspace .readerScreen .readerGuidance ul { columns:1; }
+}
+@media(max-width:900px) {
+ .unifiedWorkspace .readerScreen .readerAnalysisGrid { grid-template-columns:1fr; gap:18px; }
+ .unifiedWorkspace .readerScreen .readerGuidance ul { display:block; columns:2; }
+}
+@media(max-width:540px) {
+ .unifiedWorkspace .readerScreen .readerInput { padding:18px; }
+ .readerScreen .readerInputHeading { gap:12px; margin-bottom:16px; }
+ .unifiedWorkspace .readerScreen .readerInputHeading label { font-size:16px; }
+ .readerScreen .readerPanelIcon { flex-basis:36px; width:36px; height:38px; border-radius:9px; }
+ .readerScreen .readerPanelIcon svg { width:24px; height:24px; }
+ .unifiedWorkspace .readerScreen .readerAnalysisCard { padding:16px; gap:12px; }
+ .unifiedWorkspace .readerScreen .readerInputActions button { font-size:12px; padding:11px 12px; }
+ .unifiedWorkspace .readerScreen .readerGuidance ul { columns:1; }
+ .unifiedWorkspace .readerScreen .readerResults h3 { letter-spacing:.8px; font-size:11px; }
+ .unifiedWorkspace .readerScreen .readerInput textarea { height:300px; padding:14px; }
+}
