@@ -9,6 +9,18 @@ from ..agentInstructions import sharedEmailInstructions, semanticReviewInstructi
 from ..emailSchemas import SemanticReport
 
 logger = logging.getLogger(__name__)
+usageLogger = logging.getLogger('uvicorn.error')
+
+
+def safeGeminiUsageMetadata(response):
+    """Aggregate counters only; never serialize the SDK response or its text."""
+    usage=getattr(response,'usage_metadata',None)
+    safe={}
+    for name in ('prompt_token_count','candidates_token_count','thoughts_token_count','cached_content_token_count','total_token_count'):
+        value=getattr(usage,name,None)
+        if isinstance(value,int) and not isinstance(value,bool) and 0<=value<=1000000000:
+            safe[name]=value
+    return safe
 
 def safeGeminiErrorMetadata(error):
     """Build a new allowlisted map; never serialize an SDK exception/body."""
@@ -66,6 +78,9 @@ class GeminiProvider:
             with genai.Client(**self.clientOptions) as client:
                 response=client.models.generate_content(model=self.model,
                     contents=types.Content(role='user',parts=[types.Part(text=requestData)]),config=config)
+            # Record usage even for a response subsequently rejected by validation:
+            # rejection does not establish that Google did not bill the attempt.
+            usageLogger.info('geminiUsage model=%s counters=%s',self.model,json.dumps(safeGeminiUsageMetadata(response),sort_keys=True))
             candidates=response.candidates or []
             if len(candidates)!=1 or str(candidates[0].finish_reason).split('.')[-1]!='STOP':
                 raise ValueError('Blocked, truncated or incomplete response')

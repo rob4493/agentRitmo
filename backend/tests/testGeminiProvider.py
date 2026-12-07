@@ -35,6 +35,21 @@ def sdk(monkeypatch):
 
 def provider():return GeminiProvider('synthetic-test-only',model)
 
+
+def testUsageDiagnosticsOnlyContainAllowlistedCounters(sdk,caplog):
+ from types import SimpleNamespace
+ from app.providers.geminiProvider import safeGeminiUsageMetadata
+ metadata=SimpleNamespace(prompt_token_count=120,candidates_token_count=45,thoughts_token_count=10,cached_content_token_count=True,total_token_count='private payload',secret='synthetic-secret')
+ assert safeGeminiUsageMetadata(SimpleNamespace(usage_metadata=metadata))=={'prompt_token_count':120,'candidates_token_count':45,'thoughts_token_count':10}
+ factory,client=sdk
+ client.models.generate_content.return_value=response('SYNTHETIC PRIVATE RESPONSE').model_copy(update={'usage_metadata':types.GenerateContentResponseUsageMetadata(prompt_token_count=120,candidates_token_count=45,total_token_count=165)})
+ with caplog.at_level('INFO',logger='uvicorn.error'):
+  assert provider().chat('SYNTHETIC PRIVATE PROMPT','SYNTHETIC PRIVATE INPUT')=='SYNTHETIC PRIVATE RESPONSE'
+ assert '"total_token_count": 165' in caplog.text
+ for text in ('synthetic-test-only','SYNTHETIC PRIVATE RESPONSE','SYNTHETIC PRIVATE PROMPT','SYNTHETIC PRIVATE INPUT'):
+  assert text not in caplog.text
+ assert client.models.generate_content.call_count==1
+
 def testExplicitSelectionAndMissingConfiguration(monkeypatch):
  monkeypatch.delenv('COMMUNICATION_PROVIDER',raising=False);assert isinstance(getProvider(),MockProvider)
  monkeypatch.setenv('COMMUNICATION_PROVIDER','ollama');assert isinstance(getProvider(),OllamaProvider)
