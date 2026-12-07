@@ -118,6 +118,93 @@ def testMonetaryCeilingReservedConservativelyAndNotRefunded(ledger):
     assert funded.administer('status')['totalReservedMicros']==15
 
 
+def testEndpointReservationsPreservePriorUsageAndRespectMixedCosts(ledger):
+    value,store,_=ledger
+    prior=UsageLedger(replace(value.settings,requestCostCeilingMicros=500000,dailyBudgetMicros=2000000,totalBudgetMicros=9000000),value.policyHash)
+    prior.administer('configure');prior.reserve();prior.reserve()
+    before=prior.administer('status')
+    current=UsageLedger(replace(prior.settings,endpointReservations=True,requestCostCeilingMicros=20000,dailyBudgetMicros=1000000,dailyLimit=100,totalLimit=1000),value.policyHash)
+    current.administer('configure')
+    after=current.administer('status')
+    for key in ('dayDate','dayUsed','totalUsed','dayReservedMicros','totalReservedMicros','enabled'):assert before[key]==after[key]
+    with pytest.raises(HTTPException) as e:current.reserve(10000)
+    assert e.value.status_code==429
+    store.now+=timedelta(days=1)
+    for _ in range(33):current.reserve(10000);current.reserve(20000)
+    assert current.administer('status')['dayReservedMicros']==990000
+    with pytest.raises(HTTPException):current.reserve(20000)
+    current.reserve(10000)
+    with pytest.raises(HTTPException):current.reserve(10000)
+    assert current.administer('status')['totalReservedMicros']==2000000
+    for cost in (0,-1,True,10001,30000):
+        with pytest.raises(HTTPException):current.reserve(cost)
+
+
+def testEndpointConcurrentCostsCannotBypassBudget(ledger):
+    value,_,_=ledger
+    current=UsageLedger(replace(value.settings,endpointReservations=True,requestCostCeilingMicros=20000,dailyBudgetMicros=100000,totalBudgetMicros=100000),value.policyHash)
+    current.administer('configure')
+    def attempt(cost):
+        try:current.reserve(cost);return cost
+        except HTTPException:return 0
+    with ThreadPoolExecutor(max_workers=10) as pool:accepted=list(pool.map(attempt,[10000,20000]*15))
+    assert sum(accepted)==100000
+    assert current.administer('status')['totalReservedMicros']==100000
+
+
+def testEndpointHttpCostsAndExhaustionBlockBeforeAnyGoogleCall(ledger,monkeypatch):
+    from google.genai import types
+    value,_,_=ledger
+    current=UsageLedger(replace(value.settings,endpointReservations=True,requestCostCeilingMicros=20000,dailyBudgetMicros=30000,totalBudgetMicros=30000),usagePolicyHash('general'))
+    current.administer('configure')
+    settings=BetaSettings(enabled=True,accessMode='public',usage=current.settings)
+    for key,val in {'COMMUNICATION_PROVIDER':'gemini','GEMINI_API_KEY':'synthetic-only','GEMINI_MODEL':'gemini-3.5-flash-lite'}.items():monkeypatch.setenv(key,val)
+    factory=MagicMock();sdk=factory.return_value.__enter__.return_value
+    sdk.models.count_tokens.return_value=types.CountTokensResponse(total_tokens=100)
+    def generated(**kwargs):
+        assert current.administer('status')['totalReservedMicros'] in {10000,30000}
+        output={'primaryStyle':None,'uncertainty':'insufficientEvidence','observations':[]} if 'receivedEmail' in json.loads(kwargs['contents'].parts[0].text) and kwargs['config'].max_output_tokens==2048 else {'adaptedDraft':'Three panels remain.','styleAdjustments':[]}
+        return types.GenerateContentResponse(candidates=[types.Candidate(finish_reason='STOP',content=types.Content(role='model',parts=[types.Part(text=json.dumps(output))]))])
+    sdk.models.generate_content.side_effect=generated
+    monkeypatch.setattr('app.providers.geminiProvider.genai.Client',factory)
+    with TestClient(createApp(settings)) as api:
+        assert api.post('/api/readerAnalysis',json={'receivedEmail':'Please check the three panels.'}).status_code==200
+        assert current.administer('status')['totalReservedMicros']==10000
+        assert api.post('/api/adaptResponse',json={'originalDraft':'Three panels remain.','targetStyle':'Analytical','audience':{'group':'Reader'}}).status_code==200
+        assert current.administer('status')['totalReservedMicros']==30000
+        counts=(sdk.models.count_tokens.call_count,sdk.models.generate_content.call_count)
+        assert api.post('/api/readerAnalysis',json={'receivedEmail':'Please check the three panels.'}).status_code==429
+        assert counts==(sdk.models.count_tokens.call_count,sdk.models.generate_content.call_count)==(2,2)
+    assert current.administer('status')['totalUsed']==2
+
+
+def testEndpointConfigurationRejectsUnreviewedModelsAndInvalidCosts(monkeypatch):
+    config={'BETA_ENABLED':'true','BETA_ACCESS_MODE':'public','COMMUNICATION_PROVIDER':'gemini',
+        'GEMINI_API_KEY':'synthetic-only','GEMINI_MODEL':'gemini-3.5-flash-lite','INFERENCE_ENABLED':'true',
+        'USAGE_PROTECTION_ENABLED':'true','USAGE_DATABASE_URL':'postgresql://synthetic@database.invalid/usage',
+        'USAGE_ENDPOINT_RESERVATIONS_ENABLED':'true','USAGE_REQUEST_COST_CEILING_MICROS':'20000',
+        'USAGE_DAILY_BUDGET_MICROS':'1000000','USAGE_TOTAL_BUDGET_MICROS':'9000000',
+        'GEMINI_PAID_SERVICE_CONFIRMED':'true','HOSTED_PROVIDER_ELIGIBILITY_CONFIRMED':'true','USAGE_COST_BOUND_CONFIRMED':'true'}
+    for key,val in config.items():monkeypatch.setenv(key,val)
+    assert BetaSettings.fromEnvironment().usage.endpointReservations
+    monkeypatch.setenv('GEMINI_MODEL','gemini-3.8-flash')
+    with pytest.raises(ValueError,match='reviewed Gemini model'):BetaSettings.fromEnvironment()
+    monkeypatch.setenv('GEMINI_MODEL','gemini-3.5-flash-lite');monkeypatch.setenv('USAGE_REQUEST_COST_CEILING_MICROS','10000')
+    with pytest.raises(ValueError,match='reviewed 20000'):BetaSettings.fromEnvironment()
+    monkeypatch.setenv('USAGE_ENDPOINT_RESERVATIONS_ENABLED','sometimes')
+    with pytest.raises(ValueError):UsageSettings.fromEnvironment()
+
+
+def testUnknownEndpointCannotUseCheaperReservation(ledger,monkeypatch):
+    value,_,_=ledger
+    current=UsageLedger(replace(value.settings,endpointReservations=True,requestCostCeilingMicros=20000,dailyBudgetMicros=30000,totalBudgetMicros=30000),value.policyHash)
+    current.administer('configure')
+    control=BetaControl(BetaSettings(usage=current.settings,inputMode='synthetic'))
+    called=MagicMock();monkeypatch.setattr(GeminiProvider,'chat',called)
+    with pytest.raises(HTTPException):GuardedGeminiProvider('synthetic-only','gemini-3.5-flash-lite',control).chat('trusted','synthetic')
+    called.assert_not_called();assert current.administer('status')['totalUsed']==0
+
+
 def testMissingDatabaseAndChangedPolicyFailClosed(ledger,monkeypatch):
     value,_,_=ledger
     changed=UsageLedger(value.settings,'different-policy')

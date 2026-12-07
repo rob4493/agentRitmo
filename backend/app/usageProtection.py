@@ -37,6 +37,7 @@ class UsageSettings:
     totalBudgetMicros: int=0
     requestCostCeilingMicros: int=0
     sslRootCert: str='system'
+    endpointReservations: bool=False
 
     @classmethod
     def fromEnvironment(cls,confirmFunding=True,administration=False):
@@ -54,13 +55,17 @@ class UsageSettings:
         dailyBudget=positiveInteger('USAGE_DAILY_BUDGET_MICROS',0,minimum=0)
         totalBudget=positiveInteger('USAGE_TOTAL_BUDGET_MICROS',0,minimum=0)
         ceiling=positiveInteger('USAGE_REQUEST_COST_CEILING_MICROS',0,minimum=0)
+        endpointMode=os.getenv('USAGE_ENDPOINT_RESERVATIONS_ENABLED','false')
+        if endpointMode not in {'true','false'}:raise ValueError('Invalid endpoint reservation configuration.')
+        if endpointMode=='true' and ceiling!=20000:
+            raise ValueError('Endpoint reservations require the reviewed 20000-micro maximum.')
         if ceiling==0:
             if dailyBudget or totalBudget:raise ValueError('Zero-cost mode requires zero monetary budgets.')
             if confirmFunding and os.getenv('USAGE_FREE_ONLY_CONFIRMED')!='true':raise ValueError('Confirm provider free-only account eligibility before inference.')
         else:
             if min(dailyBudget,totalBudget)<ceiling:raise ValueError('Monetary budgets must cover one bounded request.')
             if confirmFunding and os.getenv('USAGE_COST_BOUND_CONFIRMED')!='true':raise ValueError('A provider-enforced cost ceiling must be verified before funded inference.')
-        return cls(databaseUrl,scope,daily,total,dailyBudget,totalBudget,ceiling,os.getenv('USAGE_SSL_ROOT_CERT','system'))
+        return cls(databaseUrl,scope,daily,total,dailyBudget,totalBudget,ceiling,os.getenv('USAGE_SSL_ROOT_CERT','system'),endpointMode=='true')
 
 
 schemaSql='''CREATE TABLE IF NOT EXISTS "ritmoUsageLedger" (
@@ -107,8 +112,13 @@ class UsageLedger:
             with self.connect() as connection:self.load(connection)
         except Exception:raise ValueError('Durable usage protection is unavailable or uninitialized; inference remains disabled.') from None
 
-    def reserve(self):
+    def reserve(self,costMicros=None):
         try:
+            cost=self.settings.requestCostCeilingMicros if costMicros is None else costMicros
+            if type(cost) is not int or not 0<=cost<=self.settings.requestCostCeilingMicros:
+                raise ValueError('Invalid reservation cost.')
+            if self.settings.endpointReservations and cost not in {10000,20000}:
+                raise ValueError('Unsupported endpoint reservation cost.')
             with self.connect() as connection:
                 # Lock the single durable global row across processes/replicas. Read
                 # DB time AFTER acquiring it, so midnight waiters cannot reset a
@@ -120,7 +130,6 @@ class UsageLedger:
                 if today<row['dayDate']:raise ValueError('Usage clock moved backwards.')
                 used=row['dayUsed'] if row['dayDate']==today else 0
                 reserved=row['dayReservedMicros'] if row['dayDate']==today else 0
-                cost=self.settings.requestCostCeilingMicros
                 if (used>=min(row['dailyLimit'],self.settings.dailyLimit) or
                     row['totalUsed']>=min(row['totalLimit'],self.settings.totalLimit) or
                     reserved+cost>min(row['dailyBudgetMicros'],self.settings.dailyBudgetMicros) or

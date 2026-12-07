@@ -16,6 +16,7 @@ from threading import BoundedSemaphore, Lock
 from time import monotonic
 from urllib.parse import urlparse
 from .providers.geminiProvider import GeminiProvider
+from .providers.geminiBudget import endpointBudget
 from fastapi import HTTPException
 from fastapi.responses import JSONResponse
 from .usageProtection import UsageSettings, UsageLedger, usagePolicyHash
@@ -24,6 +25,7 @@ from .providers.ollamaProvider import OllamaProvider
 
 inferencePaths={'/api/improve','/api/adaptResponse','/api/readerAnalysis','/api/review'}
 betaContext=ContextVar('betaContext',default=None)
+inferenceEndpoint=ContextVar('inferenceEndpoint',default=None)
 logger=logging.getLogger(__name__)
 
 
@@ -87,6 +89,8 @@ class BetaSettings:
         inputMode=os.getenv('HOSTED_INPUT_MODE','general')
         if inputMode not in {'general','synthetic'}:raise ValueError('HOSTED_INPUT_MODE must be general or synthetic')
         usage=UsageSettings.fromEnvironment(confirmFunding=inferenceEnabled) if usageEnabled else None
+        if usage and usage.endpointReservations and (providerName!='gemini' or os.getenv('GEMINI_MODEL') not in {'gemini-3.5-flash-lite','models/gemini-3.5-flash-lite'}):
+            raise ValueError('Endpoint cost policy requires the reviewed Gemini model.')
         if usage is not None and inferenceEnabled:
             if providerName=='gemini' and usage.requestCostCeilingMicros and not envFlag('GEMINI_PAID_SERVICE_CONFIRMED'):
                 raise ValueError('Paid Gemini service configuration must be confirmed before funded inference.')
@@ -141,12 +145,12 @@ class BetaControl:
         self.usageLedger=UsageLedger(settings.usage,usagePolicyHash(settings.inputMode)) if settings.usage else None
         if self.usageLedger:self.usageLedger.verify()
 
-    def beforeInference(self,requestData):
+    def beforeInference(self,requestData,costMicros=None):
         if not self.settings.inferenceEnabled:
             raise HTTPException(503,'Live AI functionality is not yet activated.')
         if self.usageLedger is not None:
             if self.hostedPolicy:self.hostedPolicy.checkCloud(requestData)
-            self.usageLedger.reserve()
+            self.usageLedger.reserve(costMicros)
 
     def authenticate(self,authorization):
         if not authorization or len(authorization)>200 or authorization[:7].lower()!='bearer ':return None
@@ -169,9 +173,13 @@ class GuardedGeminiProvider(GeminiProvider):
             raise HTTPException(503,'Beta inference capacity is busy; try again later.',headers={'Retry-After':'15'})
         # The worker owns the slot through the cloud request and response checks.
         try:
-            self.control.beforeInference(args[1] if len(args)>1 else kwargs.get('requestData'))
+            usage=self.control.settings.usage
+            self.budgetPolicy=endpointBudget(inferenceEndpoint.get()) if isinstance(usage,UsageSettings) and usage.endpointReservations else None
+            self.control.beforeInference(args[1] if len(args)>1 else kwargs.get('requestData'),self.budgetPolicy.reservationMicros if self.budgetPolicy else None)
             return super().chat(*args,**kwargs)
-        finally:self.control.inference.release()
+        finally:
+            self.budgetPolicy=None
+            self.control.inference.release()
 
 
 class GuardedOllamaProvider(OllamaProvider):
@@ -238,6 +246,7 @@ class BetaBoundary:
         if (settings.accessMode=='public' or settings.usage is not None) and path in inferencePaths and not self.control.limits.admit(('globalInferences','global'),settings.inferencesPerMinute):return await reject(send,429,'Beta inference limit reached; try later.',True)
         if not self.control.requests.acquire(blocking=False):return await reject(send,503,'Beta request capacity is busy; try later.',True)
         context=betaContext.set(self.control)
+        endpointContext=inferenceEndpoint.set(path)
         started=False
         try:
             lengths=[value for key,value in scope.get('headers',[]) if key.lower()==b'content-length']
@@ -281,4 +290,5 @@ class BetaBoundary:
             if not started:await reject(send,500,'Beta request could not be completed.')
             logger.warning('betaRequestFailed type=%s',type(error).__name__)
         finally:
+            inferenceEndpoint.reset(endpointContext)
             betaContext.reset(context);self.control.requests.release()
