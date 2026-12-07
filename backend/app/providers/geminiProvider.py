@@ -4,6 +4,8 @@ import logging
 import re
 from google import genai
 from google.genai import types, errors
+from fastapi import HTTPException
+from .geminiBudget import countRequest
 from .modelProvider import ProviderUnavailable, ProviderRateLimited
 from ..agentInstructions import sharedEmailInstructions, semanticReviewInstructions
 from ..emailSchemas import SemanticReport
@@ -74,10 +76,27 @@ class GeminiProvider:
         if responseFormat is not None:
             config.response_mime_type='application/json'
             config.response_json_schema=responseFormat
+        budget=getattr(self,'budgetPolicy',None)
+        if budget is not None:
+            if self.model.removeprefix('models/')!='gemini-3.5-flash-lite':
+                raise ProviderUnavailable('Model cost policy is unavailable. No inference was started.')
+            config.max_output_tokens=budget.outputTokens
+        contents=types.Content(role='user',parts=[types.Part(text=requestData)])
         try:
             with genai.Client(**self.clientOptions) as client:
+                if budget is not None:
+                    # Durable reservation already committed by GuardedGeminiProvider.
+                    # Never estimate tokens from character count. Missing/invalid
+                    # tokenizer metadata fails closed, with no generation/refund.
+                    counted=client.models.count_tokens(model=self.model,contents=None,
+                        config=types.CountTokensConfig(http_options=types.HttpOptions(extra_body={
+                            'generateContentRequest':countRequest(self.model,instructions,contents,config)})))
+                    tokens=counted.total_tokens
+                    if type(tokens) is not int or tokens<1:raise ValueError('Invalid token count')
+                    if tokens>budget.inputTokens:
+                        raise HTTPException(413,'Input exceeds the protected AI token limit. Shorten the message or context before trying again.')
                 response=client.models.generate_content(model=self.model,
-                    contents=types.Content(role='user',parts=[types.Part(text=requestData)]),config=config)
+                    contents=contents,config=config)
             # Record usage even for a response subsequently rejected by validation:
             # rejection does not establish that Google did not bill the attempt.
             usageLogger.info('geminiUsage model=%s counters=%s',self.model,json.dumps(safeGeminiUsageMetadata(response),sort_keys=True))
@@ -97,6 +116,8 @@ class GeminiProvider:
             if not content or len(content)>20000 or re.search(r'</?think(?:ing)?\b',content,re.I):raise ValueError('Invalid output')
             if responseFormat is not None and not isinstance(json.loads(content),dict):raise ValueError('Expected JSON object')
             return content
+        except HTTPException:
+            raise
         except errors.APIError as error:
             logger.debug('geminiProviderError %s',safeGeminiErrorMetadata(error))
             if error.code==429:

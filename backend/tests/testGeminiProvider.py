@@ -50,6 +50,75 @@ def testUsageDiagnosticsOnlyContainAllowlistedCounters(sdk,caplog):
   assert text not in caplog.text
  assert client.models.generate_content.call_count==1
 
+
+@pytest.mark.parametrize('path,inputLimit,outputLimit,reservation',[
+ ('/api/readerAnalysis',10000,2048,10000),('/api/adaptResponse',20000,4096,20000),
+ ('/api/improve',20000,4096,20000),('/api/review',20000,4096,20000)])
+def testEndpointBudgetCountsWholeRequestAndEnforcesOutputCap(sdk,path,inputLimit,outputLimit,reservation):
+ from app.providers.geminiBudget import endpointBudget
+ _,client=sdk;p=GeminiProvider('synthetic-only','gemini-3.5-flash-lite');p.budgetPolicy=endpointBudget(path)
+ client.models.count_tokens.return_value=types.CountTokensResponse(total_tokens=inputLimit)
+ client.models.generate_content.return_value=response('{}')
+ assert p.chat('EXACT SYSTEM','EXACT INPUT',{'type':'object'})=='{}'
+ assert client.models.count_tokens.call_count==client.models.generate_content.call_count==1
+ kwargs=client.models.count_tokens.call_args.kwargs
+ assert kwargs['contents'] is None
+ body=kwargs['config'].http_options.extra_body['generateContentRequest']
+ assert body['systemInstruction']['parts']==[{'text':'EXACT SYSTEM'}]
+ assert body['contents'][0]['parts'][0]['text']=='EXACT INPUT'
+ assert body['generationConfig']['responseJsonSchema']=={'type':'object'}
+ assert body['generationConfig']['maxOutputTokens']==outputLimit
+ assert client.models.generate_content.call_args.kwargs['config'].max_output_tokens==outputLimit
+ assert inputLimit*0.3+outputLimit*2.5<=reservation
+
+
+@pytest.mark.parametrize('count',[10001,None,True,-1,'100'])
+def testBudgetTokenRejectionDoesNotGenerate(sdk,count):
+ from types import SimpleNamespace
+ from app.providers.geminiBudget import endpointBudget
+ _,client=sdk;p=GeminiProvider('synthetic-only','gemini-3.5-flash-lite');p.budgetPolicy=endpointBudget('/api/readerAnalysis')
+ client.models.count_tokens.return_value=SimpleNamespace(total_tokens=count)
+ with pytest.raises((HTTPException,ProviderUnavailable)):p.chat('trusted','synthetic')
+ client.models.generate_content.assert_not_called()
+
+
+def testBudgetTokenizerFailureDoesNotGenerateOrRetry(sdk):
+ from app.providers.geminiBudget import endpointBudget
+ _,client=sdk;p=GeminiProvider('synthetic-only','gemini-3.5-flash-lite');p.budgetPolicy=endpointBudget('/api/adaptResponse')
+ client.models.count_tokens.side_effect=TimeoutError('private metadata')
+ with pytest.raises(ProviderUnavailable):p.chat('trusted','synthetic')
+ assert client.models.count_tokens.call_count==1
+ client.models.generate_content.assert_not_called()
+
+
+def testBudgetCapDoesNotAcceptTruncatedJson(sdk):
+ from app.providers.geminiBudget import endpointBudget
+ _,client=sdk;p=GeminiProvider('synthetic-only','gemini-3.5-flash-lite');p.budgetPolicy=endpointBudget('/api/adaptResponse')
+ client.models.count_tokens.return_value=types.CountTokensResponse(total_tokens=100)
+ client.models.generate_content.return_value=response('{"adaptedDraft":',finish='MAX_TOKENS')
+ with pytest.raises(ProviderUnavailable):p.chat('trusted','synthetic',{'type':'object'})
+ assert client.models.generate_content.call_count==1
+
+
+def testActualSdkSerializesFullCountRequestWithoutNetwork():
+ from app.providers.geminiBudget import endpointBudget
+ captured=[]
+ def respond(request):
+  captured.append((request.url.path,json.loads(request.content)))
+  if request.url.path.endswith(':countTokens'):return httpx.Response(200,json={'totalTokens':100})
+  return httpx.Response(200,json={'candidates':[{'finishReason':'STOP','content':{'role':'model','parts':[{'text':'{}'}]}}]})
+ p=GeminiProvider('synthetic-only','gemini-3.5-flash-lite');p.budgetPolicy=endpointBudget('/api/readerAnalysis')
+ http=httpx.Client(transport=httpx.MockTransport(respond));p.clientOptions['http_options'].httpx_client=http
+ try:assert p.chat('EXACT SYSTEM','EXACT INPUT',{'type':'object'})=='{}'
+ finally:http.close()
+ assert len(captured)==2 and captured[0][0].endswith(':countTokens')
+ counted=captured[0][1]
+ assert set(counted)=={'generateContentRequest'}
+ full=counted['generateContentRequest'];generated=captured[1][1]
+ assert full['contents']==generated['contents']
+ assert full['systemInstruction']==generated['systemInstruction']
+ assert full['generationConfig']==generated['generationConfig']
+
 def testExplicitSelectionAndMissingConfiguration(monkeypatch):
  monkeypatch.delenv('COMMUNICATION_PROVIDER',raising=False);assert isinstance(getProvider(),MockProvider)
  monkeypatch.setenv('COMMUNICATION_PROVIDER','ollama');assert isinstance(getProvider(),OllamaProvider)
