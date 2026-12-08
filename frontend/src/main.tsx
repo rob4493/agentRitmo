@@ -7,7 +7,7 @@ import {ApiError, postJson} from './services/api';
 import {createReviewRequestGate} from './services/reviewRequests';
 import type {ReviewRequestToken} from './services/reviewRequests';
 import {initialReview, changeDraft, validateDraft, approveDraft, rejectDraft, hasCurrentValidation, canCopyApprovedDraft,clearApproval} from './services/reviewState';
-import {ServiceStatus} from './components/serviceStatus';
+import {BackendHealthCheck,MaintenanceNotice} from './components/serviceAvailability';
 import {BetaAccess} from './components/betaAccess';
 import {ComposeContext} from './components/composeContext';
 import {createComposeRequest,requestAdaptation} from './services/composeState';
@@ -66,7 +66,7 @@ export function App() {
     if(!startAction('reader'))return;setReader(initialReader);discardOutput();
     const token=reviewGate.current.begin();
     try {const next=await analyzeReceivedEmail(receivedEmail);if(reviewGate.current.isCurrent(token))setReader(receiveAnalysis(next));}
-    catch(error) {if(reviewGate.current.isCurrent(token))setReader({...initialReader,error:error instanceof Error?error.message:'Local backend unavailable. Please try again.'});}
+    catch(error) {if(reviewGate.current.isCurrent(token))setReader({...initialReader,error:error instanceof Error?error.message:'Ritmo is temporarily unavailable. Please try again shortly.'});}
     finally {finishAction(token);}
   }
   function changeIncoming(value:string) {setReceivedEmail(value);setReader(state=>editReceived(state));setQuestions([]);setAnswers({});discardOutput();}
@@ -75,7 +75,7 @@ export function App() {
   function navigateStage(next:number) {setStage(Math.min(2,Math.max(0,next)));}
   function reportError(error:unknown) {
     if(error instanceof ApiError && error.questions.length) setQuestions(error.questions);
-    setMessage(error instanceof Error ? error.message : 'Backend unavailable.');
+    setMessage(error instanceof Error ? error.message : 'Ritmo is temporarily unavailable. Please try again shortly.');
   }
   async function improve() {
     if(!startAction('improve'))return;discardOutput();
@@ -153,8 +153,8 @@ export function App() {
   const canCopy=Boolean(result&&validation&&improvedDraft.trim()&&!busy&&!meaningBlocked&&canCopyApprovedDraft(review));
   const draftActions = <ReviewActions busy={busy} approved={review.approved} hasValidation={Boolean(validation)} canApprove={canApprove} canCopy={canCopy} revalidating={pendingAction==='validate'} onEdit={()=>requestAnimationFrame(()=>draftRef.current?.focus())} onRegenerate={()=>void(adaptation?adaptResponse():improve())} onRevalidate={()=>void revalidate()} onReject={()=>{discardOutput(true);setMessage('Response rejected. Your original is retained.');}} onApprove={approveCurrent} onCopy={()=>void copyApproved()}/>;
   return <div className={`appShell discoverActive unifiedWorkspace ${stage===1?'readerActive':''}`}>
-    <header className="appHeader"><button className="brand brandButton" disabled={busy} onClick={()=>setStage(0)} aria-label="Ritmo — Discover"><img src="/brand/ritmoMonogram.svg" alt=""/><span className="brandName">Ritmo</span></button><span className="headerDivider"/><div className="workspaceName">Communication Workspace<small>Communication learning platform</small></div><details className="discoverService"><summary>Service status</summary><ServiceStatus/></details></header>
-    <main className="workspace">
+    <header className="appHeader"><button className="brand brandButton" disabled={busy} onClick={()=>setStage(0)} aria-label="Ritmo — Discover"><img src="/brand/ritmoMonogram.svg" alt=""/><span className="brandName">Ritmo</span></button><span className="headerDivider"/><div className="workspaceName">Communication Workspace<small>Communication learning platform</small></div></header>
+    <BackendHealthCheck/><main className="workspace"><MaintenanceNotice/>
       <details className="privacyDisclosure"><summary><WorkspaceIcon name="shield"/>Privacy &amp; processing</summary><p className="fieldHint" role="note">Processing privacy: Ollama runs locally. If the server selects Google Gemini, your submitted draft, incoming context and clarifications are sent to Google for cloud processing. Free-tier inputs and outputs may be used to improve Google’s products. Do not submit personal, sensitive or confidential information. Mock mode performs no model inference.</p></details>
       {import.meta.env.VITE_INFERENCE_ENABLED==='false'&&<p className="launchNotice" role="status"><WorkspaceIcon name="info"/><span>Live AI functionality is not yet activated. You can explore Ritmo’s communication guidance.</span></p>}
       <StageProgress stage={stage} disabled={busy} onNavigate={navigateStage}/>

@@ -1,4 +1,5 @@
 import {apiFetch} from './api';
+import {publicFailureMessage,serviceWaitMilliseconds,unavailableMessage} from './serviceAvailability';
 export type WritingStyle='Expressive'|'Amiable'|'Driver'|'Analytical';
 export interface ReaderObservation {style:WritingStyle;characteristic:string;excerpt:string;explanation?:string;explanationEvidence?:string|null}
 export interface ReaderResult {primaryStyle:WritingStyle|null;uncertainty:'tentative'|'mixed'|'insufficientEvidence';uncertaintyReason?:'weakSignals'|'competingInterpretations'|'contextLimited'|null;observations:ReaderObservation[];explanation:string;limitations:string[]}
@@ -11,13 +12,13 @@ export function reviewReader(state:ReaderState,selectedStyle:WritingStyle|null):
 export function currentReaderContext(receivedEmail:string,state:ReaderState) {return {receivedEmail,analysis:state.outdated?null:state.result,selectedStyle:state.outdated?null:state.reviewed?state.selectedStyle:state.result?.primaryStyle||null};}
 export async function analyzeReceivedEmail(receivedEmail:string):Promise<ReaderResult> {
   const controller=new AbortController();
-  const timeoutId=setTimeout(()=>controller.abort(),70000);
+  const timeoutId=setTimeout(()=>controller.abort(),serviceWaitMilliseconds);
   try {
     const response=await apiFetch('readerAnalysis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({receivedEmail}),signal:controller.signal});
-    if(!response.ok) {const body=await response.json().catch(()=>null);throw new Error(typeof body?.detail==='string'?body.detail:`Writing analysis failed (${response.status}). Check the input and local backend.`);}
+    if(!response.ok) {const body=await response.json().catch(()=>null);throw new Error(publicFailureMessage(response.status,body?.detail));}
     const result=await response.json();
     if(!result||!Array.isArray(result.observations)||result.observations.length>3||!Array.isArray(result.limitations)||typeof result.explanation!=='string') throw new Error('The backend returned an invalid analysis. Please try again.');
     return result;
-  } catch(error) {if(controller.signal.aborted) throw new Error('Writing analysis timed out. No analysis was accepted. Please try again.');if(error instanceof TypeError) throw new Error('The local backend could not be reached. Check that it is running and try again.');throw error;}
+  } catch(error) {if(controller.signal.aborted||error instanceof TypeError) throw new Error(unavailableMessage);throw error;}
   finally {clearTimeout(timeoutId);}
 }

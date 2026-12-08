@@ -78,8 +78,7 @@
 .unifiedWorkspace :is(pre,blockquote,li,.finding,.workspaceMessage) { overflow-wrap:anywhere; }
 .unifiedWorkspace .summaryComparison pre { min-height:240px; line-height:1.75; }
 .unifiedWorkspace .reviewPanel { scrollbar-color:#537a8e var(--editor); }
-.unifiedWorkspace .workspaceService { margin-left:auto; color:var(--muted); }
-.unifiedWorkspace .workspaceService summary { cursor:pointer; }
+
 .unifiedWorkspace .stageStep:disabled { opacity:.55; }
 .unifiedWorkspace .stageStep.isActive { opacity:1; }
 @media(max-width:1000px) {
@@ -102,7 +101,7 @@
   .unifiedWorkspace .headerDivider { display:none; }
   .unifiedWorkspace .brand { font-size:23px; }
   .unifiedWorkspace .appHeader { position:relative; flex-wrap:wrap; }
-  .unifiedWorkspace .workspaceService .serviceStatus { min-width:0; padding:8px; }
+
   .unifiedWorkspace :is(.workflowActions,.actionGroup,.journeyNavigation) { flex-wrap:wrap; }
 }
 
@@ -282,7 +281,7 @@
  .unifiedWorkspace .headerDivider { height:30px; }
  .unifiedWorkspace .workspaceName { font-size:12px; flex:1; }
  .unifiedWorkspace .workspaceName small { font-size:10px; }
- .unifiedWorkspace .discoverService { margin-left:auto; }
+
  .unifiedWorkspace .stageProgress { gap:12px; }
  .unifiedWorkspace .stageStep { gap:7px; padding:9px 0 12px; }
  .unifiedWorkspace .stageStep strong { font-size:11px; }

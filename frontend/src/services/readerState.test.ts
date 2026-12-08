@@ -28,7 +28,7 @@ describe('reader review state and transport',()=>{
   });
   it('reports backend failure without fabricating analysis',async()=>{
     vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:false,status:503,json:async()=>({detail:'Ollama unavailable'})}));
-    await expect(analyzeReceivedEmail('email')).rejects.toThrow('Ollama unavailable');
+    await expect(analyzeReceivedEmail('email')).rejects.toThrow('Ritmo is temporarily unavailable. Please try again shortly.');
   });
 });
 it('rejects malformed backend output',async()=>{
@@ -38,12 +38,12 @@ it('rejects malformed backend output',async()=>{
 it('aborts a timed-out request without returning a result',async()=>{
  vi.useFakeTimers();
  vi.stubGlobal('fetch',vi.fn((_url,options)=>new Promise((_resolve,reject)=>options.signal.addEventListener('abort',()=>reject(new Error('aborted'))))));
- const pending=expect(analyzeReceivedEmail('email')).rejects.toThrow('timed out');
- await vi.advanceTimersByTimeAsync(70000);await pending;vi.useRealTimers();
+ const pending=expect(analyzeReceivedEmail('email')).rejects.toThrow('Ritmo is temporarily unavailable. Please try again shortly.');
+ await vi.advanceTimersByTimeAsync(120000);await pending;vi.useRealTimers();
 });
 it('explains an unreachable local backend',async()=>{
  vi.stubGlobal('fetch',vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
- await expect(analyzeReceivedEmail('email')).rejects.toThrow('local backend could not be reached');
+ await expect(analyzeReceivedEmail('email')).rejects.toThrow('Ritmo is temporarily unavailable. Please try again shortly.');
 });
 
 it('allows no-analysis and inconclusive handoff without a target style',()=>{expect(currentReaderContext('email',initialReader).selectedStyle).toBeNull();expect(currentReaderContext('email',receiveAnalysis({...result,primaryStyle:null})).selectedStyle).toBeNull();});

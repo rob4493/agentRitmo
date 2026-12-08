@@ -33,7 +33,7 @@ describe('Compose API',()=>{
  });
  it('returns backend failures and releases the request lock for a retry',async()=>{
   vi.stubGlobal('fetch',vi.fn().mockResolvedValueOnce({ok:false,status:503,json:async()=>({detail:'Ollama unavailable'})}).mockResolvedValueOnce({ok:true,json:async()=>response}));
-  const adapt=createAdaptationClient();await expect(adapt(request())).rejects.toThrow('Ollama unavailable');expect(await adapt(request())).toEqual(response);
+  const adapt=createAdaptationClient();await expect(adapt(request())).rejects.toThrow('Ritmo is temporarily unavailable. Please try again shortly.');expect(await adapt(request())).toEqual(response);
  });
  it('retains clarification questions',async()=>{
   vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:false,status:409,json:async()=>({detail:{code:'clarificationRequired',questions:[{ambiguityId:'deadline',question:'When?',sourcePassage:'EOD'}]}})}));
@@ -44,7 +44,7 @@ describe('Compose API',()=>{
  });
  it('bounds waiting and preserves the source on timeout',async()=>{
   vi.useFakeTimers();const next=request();vi.stubGlobal('fetch',vi.fn((_url,options)=>new Promise((_resolve,reject)=>options.signal.addEventListener('abort',()=>reject(new Error('abort'))))));
-  const pending=expect(createAdaptationClient()(next)).rejects.toThrow('timed out');await vi.advanceTimersByTimeAsync(70000);await pending;expect(next.originalDraft).toBe(request().originalDraft);
+  const pending=expect(createAdaptationClient()(next)).rejects.toThrow('Ritmo is temporarily unavailable. Please try again shortly.');await vi.advanceTimersByTimeAsync(120000);await pending;expect(next.originalDraft).toBe(request().originalDraft);
  });
 });
 
