@@ -24,7 +24,7 @@
 .discoverActive .eyebrow { color:#9ec4d3; font-size:12px; letter-spacing:1.5px; }
 .discoverActive .primaryButton { color:#efffff; background:linear-gradient(145deg,#267c91,#16566e); border:1px solid #65b9c9; box-shadow:0 0 20px #3aa9bb30,inset 0 1px 0 #b1e7ed25; }
 .discoverActive .primaryButton:hover { background:#216d83; border-color:#a5e8ed; }
-.discoverActive .discoverService>summary { color:#d2e6ef; border-color:#365b6b; background:#0b2e40; }
+
 .discoverActive .stageProgress { gap:20px; margin-bottom:8px; }
 .discoverActive button.stageStep { background:transparent; border:0; border-bottom:2px solid #294557; border-radius:0; color:#bdced9; min-height:50px; padding:10px 8px; position:relative; }
 .discoverActive .stageStep strong { color:inherit; font-weight:600; font-size:13px; }

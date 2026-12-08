@@ -34,14 +34,7 @@ p { color: var(--muted); }
 .headerDivider { height: 31px; width: 1px; background: #6b849b; }
 .workspaceName { font-size: 17px; font-weight: 600; }
 .workspaceName small { display: block; font-size: 11px; font-weight: 400; color: #c1d3e2; letter-spacing: .25px; margin-top: 2px; }
-.serviceStatus { margin-left: auto; display: flex; align-items: center; gap: 10px; text-align: left; border: 1px solid #598b9b; color: #fff; background: #0d3550; border-radius: 11px; padding: 9px 13px; min-height: 50px; }
-.serviceStatus:hover:not(:disabled) { background: #16435d; border-color: #79d8d4; }
-.serviceStatus strong { display: block; font-size: 12px; font-weight: 650; }
-.serviceStatus small { display: block; color: #c4d8e7; font-size: 11px; margin-top: 1px; }
-.serviceStatus>.icon { width: 15px; margin-left: 10px; color: #a8c5d8; }
-.statusDot { width: 8px; height: 8px; background: #6ee0c9; border-radius: 50%; flex: 0 0 auto; }
-.statusDot.isChecking { background: #d6e0e9; }
-.serviceStatus.isUnavailable .statusDot { background: #ffca80; }
+
 .workspace { max-width: 1740px; padding: 26px 30px 0; margin: 0 auto; }
 .stageProgress { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-bottom: 27px; }
 .stageStep { display: flex; align-items: center; gap: 12px; border: 1px solid transparent; background: #e9eff6; border-radius: 12px; text-decoration: none; padding: 16px 22px; color: #153251; }
@@ -222,9 +215,7 @@ blockquote { margin: 8px 0 10px; padding: 1px 0 1px 11px; border-left: 2px solid
   .headerDivider { height: 26px; }
   .workspaceName { font-size: 13px; }
   .workspaceName small { font-size: 10px; }
-  .serviceStatus { margin-left: 0; width: 100%; min-height: 44px; padding: 8px 10px; }
-  .serviceStatus>.icon { margin-left: auto; }
-  .serviceStatus strong { font-size: 11px; }
+
   .workspace { padding: 18px 15px 0; }
   .stageProgress { gap: 7px; margin-bottom: 22px; }
   .stageStep { padding: 11px 8px; gap: 7px; border-radius: 9px; }
@@ -333,11 +324,7 @@ button.stageStep { text-align:left; font:inherit; width:100%; cursor:pointer; }
 @media(max-width:430px) { .styleCards { grid-template-columns:1fr; gap:10px; } .styleCard { padding:16px; } }
 .brandButton { font-size:24px; font-weight:750; }
 /* Discover-only presentation: the working Compose and Review layouts keep their existing rules. */
-.workspaceService { margin-left:auto; }
-.workspaceService>summary { display:none; }
-.discoverService { margin-left:auto; position:relative; font-size:12px; color:#d4e4eb; }
-.discoverService>summary { cursor:pointer; padding:8px 12px; border:1px solid #537184; border-radius:8px; }
-.discoverService .serviceStatus { position:absolute; right:0; top:40px; min-width:290px; z-index:12; background:#092b47; }
+
 .discoverActive .stageProgress { gap:10px; margin-bottom:10px; }
 .discoverActive .stageStep { background:transparent; border-color:transparent; box-shadow:none; padding:8px 12px; min-height:48px; }
 .discoverActive .stageStep.isActive { background:#e2f1ef; border-color:#a2cbc7; }
@@ -385,7 +372,7 @@ button.stageStep { text-align:left; font:inherit; width:100%; cursor:pointer; }
 .discoverNotes>summary { cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
 .discoverNotes>p { margin:12px 0; }
 @media(max-width:1000px) { .discoverLead { gap:24px; grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr); } .discoverScreen .styleCards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media(max-width:760px) { .discoverLead { grid-template-columns:1fr; gap:20px; padding:20px 0 26px; } .discoverScreen .discoverHero h1 { letter-spacing:-.8px; } .discoverAnchor { padding:16px; } .discoverAnchor>p { margin:8px 0 12px; font-size:15px; } .discoverAnchor>.icon { display:none; } .explorerHeading { flex-direction:column; align-items:flex-start; gap:10px; } .explorerHeading h2 { font-size:23px; } .styleExample { grid-template-columns:1fr; } .styleExample>aside { border-left:0; border-top:1px solid #dde7ee; } .styleExample>article,.styleExample>aside { padding:18px; } .discoverActive .stageStep { padding:7px 3px; min-height:0; } .discoverActive .stageStep strong { font-size:10px; } .discoverService { margin-left:0; } .discoverService .serviceStatus { left:0; right:auto; } }
+@media(max-width:760px) { .discoverLead { grid-template-columns:1fr; gap:20px; padding:20px 0 26px; } .discoverScreen .discoverHero h1 { letter-spacing:-.8px; } .discoverAnchor { padding:16px; } .discoverAnchor>p { margin:8px 0 12px; font-size:15px; } .discoverAnchor>.icon { display:none; } .explorerHeading { flex-direction:column; align-items:flex-start; gap:10px; } .explorerHeading h2 { font-size:23px; } .styleExample { grid-template-columns:1fr; } .styleExample>aside { border-left:0; border-top:1px solid #dde7ee; } .styleExample>article,.styleExample>aside { padding:18px; } .discoverActive .stageStep { padding:7px 3px; min-height:0; } .discoverActive .stageStep strong { font-size:10px; } }
 @media(max-width:430px) { .discoverScreen button.styleCard { padding:12px; } .discoverScreen button.styleCard>strong { font-size:15px; } }
 
 /* The beta boundary shares the existing navy/teal palette. */

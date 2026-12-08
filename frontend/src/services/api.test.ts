@@ -77,8 +77,25 @@ it.each([429,503])('shows a safe pause message without retries and can recover (
     .mockResolvedValueOnce({ok:false,status,json:async()=>({detail:'AI generation is temporarily paused. You can keep editing.'})})
     .mockResolvedValueOnce({ok:true,status:200,json:async()=>({ready:true})});
   vi.stubGlobal('fetch',fetchMock);
-  await expect(postJson('readerAnalysis',{receivedEmail:'Synthetic only'})).rejects.toThrow('temporarily paused');
+  await expect(postJson('readerAnalysis',{receivedEmail:'Synthetic only'})).rejects.toThrow('Ritmo is temporarily unavailable. Please try again shortly.');
   expect(fetchMock).toHaveBeenCalledTimes(1);
   await expect(postJson('readerAnalysis',{receivedEmail:'Synthetic only'})).resolves.toEqual({ready:true});
   expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
+it.each([429,500,502,503,504])('does not expose operational details for temporary failures (%s)',async status=>{
+ vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:false,status,json:async()=>({detail:'Internal budget: $7; 233 requests; backend disconnected'})}));
+ await expect(postJson('improve',{})).rejects.toThrow('Ritmo is temporarily unavailable. Please try again shortly.');
+});
+it('keeps actionable input errors and material clarification questions',async()=>{
+ vi.stubGlobal('fetch',vi.fn().mockResolvedValueOnce({ok:false,status:422,json:async()=>({detail:'Please shorten the submitted text.'})})
+ .mockResolvedValueOnce({ok:false,status:409,json:async()=>({detail:{code:'clarificationRequired',questions:[{question:'Which date?'}]}})}));
+ await expect(postJson('improve',{})).rejects.toThrow('Please shorten the submitted text.');
+ await expect(postJson('improve',{})).rejects.toMatchObject({questions:[{question:'Which date?'}]});
+});
+it('handles cold-start connection failures without retrying',async()=>{
+ const fetchMock=vi.fn().mockRejectedValue(new TypeError('internal connection details'));
+ vi.stubGlobal('fetch',fetchMock);
+ await expect(postJson('improve',{})).rejects.toThrow('Ritmo is temporarily unavailable. Please try again shortly.');
+ expect(fetchMock).toHaveBeenCalledTimes(1);
 });

@@ -4,7 +4,7 @@
 
 Ritmo is an independent educational prototype.
 
-Repository: [rob4493/agentEl](https://github.com/rob4493/agentEl).
+Repository: [rob4493/agentRitmo](https://github.com/rob4493/agentRitmo).
 
 ## Current functionality
 
@@ -40,8 +40,8 @@ Frontend dependency resolutions are in `frontend/package-lock.json`; backend dep
 Prerequisites: Python 3.12 or later, Node.js 22 or later with npm, and Git. Ollama is optional for mock development. Examples assume you are at the repository root.
 
 ```sh
-git clone https://github.com/rob4493/agentEl.git
-cd agentEl
+git clone https://github.com/rob4493/agentRitmo.git
+cd agentRitmo
 ```
 
 Create and activate a virtual environment.
@@ -212,22 +212,40 @@ Gemini, Ollama and mock support remain in their intended environments. Durable u
 
 Code-free local access uses local/development settings or explicit public beta mode. The prepared hosted frontend/backend use code-free public mode for the defined 19+ audience; provider eligibility and paid-service confirmations are operator requirements, not registration gates. Do not confuse expiring individual access credentials with an application end date. No date-based application/usage expiration exists.
 
-Frontend tests use Vitest 4.1.12 with Vite 6. Backend hosted accounting adds Psycopg 3 for TLS-verified Neon/PostgreSQL. Existing educational content, generation prompts, meaning-resolution and explicit final approval are unchanged. Real Neon persistence/concurrency and hosted external verification remain pending; offline transaction simulation does not certify those properties.
+Frontend tests use Vitest 4.1.12 with Vite 6. Backend hosted accounting adds Psycopg 3 for TLS-verified Neon/PostgreSQL. Existing educational content, generation prompts, meaning-resolution and explicit final approval are unchanged. Isolated real Neon TLS, concurrency, persistence and hosted HTTPS checks have passed. Automated checks do not establish semantic equivalence.
 
 ## Ongoing institutional hosting preparation
 
 The prepared public deployment is code-free for the intended 19+ educational/professional audience: Netlify -> Render -> explicitly configured Gemini, with Neon PostgreSQL aggregate usage counters. HOSTED_INPUT_MODE=general separates normal drafts/clarifications from the optional synthetic evaluation gate. Daily and cumulative allocations are renewable; no application expiration is configured. Ollama remains supported for local development.
 
-See [the deployment guide](docs/publicBetaDeployment.md) for exact environment variables, first-time initialization versus counter-preserving migration, isolated PostgreSQL verification, public HTTPS configuration and emergency pause commands. Paid Gemini configuration requires operator-reviewed per-request cost reservations and explicit paid-service/eligibility confirmations; setting a flag does not enable billing or prove a cost bound. The prepared Render Starter plan is an always-on option requiring separate cost approval, not an activated service. No registration or personal API key is required. Do not submit personal, sensitive or confidential information.
+See [the deployment guide](docs/publicBetaDeployment.md) for exact environment variables, first-time initialization versus counter-preserving migration, isolated PostgreSQL verification, public HTTPS configuration and emergency pause commands. Paid Gemini configuration requires operator-reviewed per-request cost reservations and explicit paid-service/eligibility confirmations; setting a flag does not enable billing or prove a cost bound. The deployed backend uses Render Free; cold starts are expected. Any paid hosting change requires separate approval. No registration or personal API key is required. Do not submit personal, sensitive or confidential information.
 
 Neon usage integration is connected and verified with isolated PostgreSQL tests. USAGE_DATABASE_URL is the pooled runtime service-role URL; operator commands prefer USAGE_DATABASE_DIRECT_URL. Private values are in ignored backend/.env.local and must be loaded into the backend environment, never VITE variables. See the deployment guide for safe loading, trusted CA configuration, production zero-use initialization and remaining paid-provider/Render setup. No inference is required for database verification.
 
 For the shortest path to the public HTTPS site, use the [hosting launch checklist](docs/hostingLaunchChecklist.md). It provides the exact Render/Netlify settings, proposed conservative paid-Gemini reservations, counter-preserving renewal and manual owner actions. Paid budgets and hosting remain proposals until separately approved; verified Neon configuration is preserved.
 
-## Paused pre-launch release
+## Hosted operation and local testing
 
-The current hosting target is **Render Free + the existing Netlify site**, with hosted AI generation disabled and no Gemini key required on the host. See [prelaunchDeployment.md](docs/prelaunchDeployment.md) for prepared settings, approval-controlled publication/deployment, hosted verification and later configuration-only paid activation. Local Ollama and free-tier Gemini manual testing remain separate. Render Free cold starts are expected; no paid hosting/billing or live AI is activated by these files.
+### Local Gemini manual testing
 
-### Published pre-launch website
+Use your existing PowerShell terminal containing the server-only `GEMINI_API_KEY`, with the project Python environment active. Confirm that its Google project has available free-tier quota and billing is not enabled. From the repository root:
 
-The code-free pre-launch website is [ritmoagent.netlify.app](https://ritmoagent.netlify.app/), with the Render Free backend at [ritmo-api-x6p6.onrender.com](https://ritmo-api-x6p6.onrender.com/api/health). Hosted AI remains disabled and no Gemini key is installed on Render. [Pre-launch deployment notes](docs/prelaunchDeployment.md) describe later configuration-only activation. Free Render cold starts are expected. The repository's canonical location is now [rob4493/agentRitmo](https://github.com/rob4493/agentRitmo); the former agentEl URL redirects there.
+```powershell
+python evaluation/runLocalTesting.py --provider gemini --free-tier-confirmed --synthetic-only --start-frontend --port 8002 --frontend-port 5180
+```
+
+Open [local Ritmo](http://127.0.0.1:5180/). The existing launcher checks authentication/model metadata for `gemini-3.5-flash-lite` without inference, then starts loopback FastAPI and Vite together. Ctrl+C stops both. Only clicking analysis/adaptation sends content to Google; use synthetic emails. The launcher cannot verify billing state or guarantee remaining Google quota. Missing keys and unavailable models stop startup; no automatic provider switching or inference retry occurs.
+
+This uses the existing isolated `ritmo-local-manual` allocation and ignored test database connections in `backend/.env.local`, never production counters. Existing local limits are not reset or renewed. Ports are explicit and CORS matches the frontend port. Local testing stays separate from hosted paid inference. Port 5177 is an offline visual replay, not a Gemini testing session. `startPriority5Live.ps1` remains the historical bounded evaluation launcher and must not be used or reset for ordinary manual testing. For the existing local Ollama alternative, use `--provider ollama --synthetic-only --start-frontend` with the same port arguments; the Gemini key/free-tier flag is unnecessary.
+
+### Public website
+
+The code-free website is [ritmoagent.netlify.app](https://ritmoagent.netlify.app/), with a Render Free backend and durable Neon Free aggregate usage protection. Hosted Gemini 3.5 Flash-Lite is activated using a server-only key. Local Ollama and free-tier Gemini testing remain separate. No registration or personal API key is required.
+
+[Endpoint budget protection](docs/endpointBudgetProtection.md) documents the reviewed token bounds, $0.01 reader and $0.02 adaptation reservations, $1 daily and $9 cumulative caps, and emergency pause procedures. Existing counts and reservations survive restarts; exhausted allocations block generation before Google is called. Maintenance notices do not change these protections. Historical [pre-launch notes](docs/prelaunchDeployment.md) describe the earlier paused deployment, not current AI availability.
+
+### Public availability notices
+
+The public header does not display backend connectivity or usage/budget diagnostics. Health checks run silently. Temporary service failures show: "Ritmo is temporarily unavailable. Please try again shortly." Requests wait up to two minutes to accommodate Render cold starts; no generation is retried automatically.
+
+Scheduled-maintenance notices are opt-in: set the frontend build variable `VITE_MAINTENANCE_NOTICE` to the intended public notice and rebuild. Leave it unset/empty to display no maintenance notice. This does not pause inference; use the existing backend emergency pause controls separately.

@@ -1,10 +1,11 @@
 import type {AmbiguityQuestion} from '../types/contracts';
 import {resolveApiConfiguration} from './apiConfiguration';
 import {getAccessCode,setAccessCode} from './betaSession';
+import {publicFailureMessage,serviceWaitMilliseconds,unavailableMessage} from './serviceAvailability';
 
 export const apiConfiguration=resolveApiConfiguration(import.meta.env.VITE_API_BASE_URL,import.meta.env.VITE_BETA_ENABLED,import.meta.env.DEV,import.meta.env.VITE_BETA_ACCESS_MODE);
 
-export async function apiFetch(path:string,init:RequestInit={},timeoutMs=70000):Promise<Response> {
+export async function apiFetch(path:string,init:RequestInit={},timeoutMs=serviceWaitMilliseconds):Promise<Response> {
   if(!/^[A-Za-z][A-Za-z0-9/]*$/.test(path)) throw new Error('Invalid API path.');
   const controller=new AbortController();const abort=()=>controller.abort();
   if(init.signal?.aborted)controller.abort();
@@ -24,11 +25,13 @@ export class ApiError extends Error {
 }
 
 export async function postJson<T>(path: string, body: unknown, signal?:AbortSignal): Promise<T> {
-  const response = await apiFetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body),...(signal?{signal}:{})});
+  let response:Response;
+  try {response=await apiFetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body),...(signal?{signal}:{})});}
+  catch {throw new ApiError(unavailableMessage);}
   if (!response.ok) {
     const error = await response.json().catch(() => null);
     if (error?.detail?.code === 'clarificationRequired') throw new ApiError('Clarify the material ambiguity before generation.', error.detail.questions);
-    throw new ApiError(typeof error?.detail === 'string' ? error.detail : `Request failed (${response.status}). Check input and backend availability.`);
+    throw new ApiError(publicFailureMessage(response.status,error?.detail));
   }
   return response.json();
 }

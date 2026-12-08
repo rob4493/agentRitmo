@@ -2,6 +2,7 @@ import {currentReaderContext} from './readerState';
 import type {ReaderState,WritingStyle} from './readerState';
 import type {AudienceContext,Clarification,AdaptationResult} from '../types/contracts';
 import {ApiError,postJson} from './api';
+import {serviceWaitMilliseconds,unavailableMessage} from './serviceAvailability';
 
 export interface ComposeRequest {receivedEmail:string;originalDraft:string;targetStyle:WritingStyle;audience:AudienceContext;clarifications:Clarification[];communicationMode:'shared'}
 export function createComposeRequest(receivedEmail:string,originalDraft:string,reader:ReaderState,audience:AudienceContext,clarifications:Clarification[]):ComposeRequest {
@@ -17,14 +18,13 @@ export function createAdaptationClient() {
   return async(request:ComposeRequest):Promise<AdaptationResult>=>{
     if(pending) throw new ApiError('An adaptation is already processing.');
     pending=true;
-    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),70000);
+    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),serviceWaitMilliseconds);
     try {
       const result=await postJson<AdaptationResult>('adaptResponse',request,controller.signal);
       if(result.targetStyle!==request.targetStyle||result.isMock!==false||typeof result.improvedDraft!=='string'||!result.improvedDraft.trim()||!Array.isArray(result.styleAdjustments)||!result.styleAdjustments.every(x=>typeof x==='string')||!Array.isArray(result.preservationWarnings)||!result.preservationWarnings.every(x=>typeof x==='string')||!Array.isArray(result.analysis?.facts)||!Array.isArray(result.validation?.findings)) throw new ApiError('The backend returned an invalid adaptation. No suggestion was accepted.');
       return result;
     } catch(error) {
-      if(controller.signal.aborted) throw new ApiError('Adaptation timed out. Your original response is unchanged; please try again.');
-      if(error instanceof TypeError) throw new ApiError('The local backend could not be reached. Your original response is unchanged.');
+      if(controller.signal.aborted||error instanceof TypeError) throw new ApiError(unavailableMessage);
       throw error;
     } finally {clearTimeout(timer);pending=false;}
   };
