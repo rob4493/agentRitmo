@@ -16,6 +16,7 @@ import {StageProgress} from './components/stageProgress';
 import {IntegratedReview} from './components/integratedReview';
 import {ReviewActions} from './components/reviewActions';
 import {WorkspaceIcon} from './components/workspaceIcon';
+import {WorkspaceFooter} from './components/workspaceFooter';
 import type {AudienceContext, AmbiguityQuestion, AnalysisResult, ImprovementResult, ValidationResult, AdaptationResult} from './types/contracts';
 import './styles.css';
 import './discoverTheme.css';
@@ -155,7 +156,6 @@ export function App() {
   return <div className={`appShell discoverActive unifiedWorkspace ${stage===1?'readerActive':''}`}>
     <header className="appHeader"><button className="brand brandButton" disabled={busy} onClick={()=>setStage(0)} aria-label="Ritmo — Discover"><img src="/brand/ritmoMonogram.svg" alt=""/><span className="brandName">Ritmo</span></button><span className="headerDivider"/><div className="workspaceName">Communication Workspace<small>Communication learning platform</small></div></header>
     <BackendHealthCheck/><main className="workspace"><MaintenanceNotice/>
-      <details className="privacyDisclosure"><summary><WorkspaceIcon name="shield"/>Privacy &amp; processing</summary><p className="fieldHint" role="note">Processing privacy: Ollama runs locally. If the server selects Google Gemini, your submitted draft, incoming context and clarifications are sent to Google for cloud processing. Free-tier inputs and outputs may be used to improve Google’s products. Do not submit personal, sensitive or confidential information. Mock mode performs no model inference.</p></details>
       {import.meta.env.VITE_INFERENCE_ENABLED==='false'&&<p className="launchNotice" role="status"><WorkspaceIcon name="info"/><span>Live AI functionality is not yet activated. You can explore Ritmo’s communication guidance.</span></p>}
       <StageProgress stage={stage} disabled={busy} onNavigate={navigateStage}/>
       <div ref={screenRef} tabIndex={-1} className="screenContent" aria-label={['Discover','Understand the reader','Compose and review'][stage]}>
@@ -179,7 +179,7 @@ export function App() {
       </>}
       </div>
       {stage>0&&<nav className="journeyNavigation" aria-label="Stage navigation"><button className="button secondaryButton" disabled={busy} onClick={()=>setStage(stage-1)}>← Back to {['Discover','Understand'][stage-1]}</button>{stage===1&&<button className="button primaryButton" disabled={busy} onClick={()=>navigateStage(2)}>Continue to Compose &amp; Review →</button>}</nav>}
-      <footer className="workspaceFooter"><span>Ritmo · Human-centered communication</span><span>Independent prototype · No email sending</span></footer>
+      <WorkspaceFooter/>
     </main>
   </div>;
 }

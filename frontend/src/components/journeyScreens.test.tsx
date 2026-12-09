@@ -13,7 +13,7 @@ describe('three-stage navigation and retained screen utilities',()=>{
   });
   it('renders retained received input and honest unavailable analysis',()=>{
     const html=renderToStaticMarkup(<UnderstandScreen receivedEmail="Please review the proposed schedule." disabled={false} analyzing={false} reader={initialReader} onAnalyze={()=>{}} onChange={()=>{}}/>);
-    expect(html).toContain('Please review the proposed schedule.');expect(html).toContain('No current analysis');expect(html).toContain('selecting Gemini sends the email');
+    expect(html).toContain('Please review the proposed schedule.');expect(html).toContain('No current analysis');expect(html).not.toContain('selecting Gemini sends the email');
   });
   it('renders all navigation positions without claiming completed analysis',()=>{
     for(let stage=0;stage<3;stage++) {

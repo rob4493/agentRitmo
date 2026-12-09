@@ -8,7 +8,7 @@ import {BetaAccess} from './betaAccess';
 it('shows a private beta password entry before mounting draft content',()=>{
   const html=renderToStaticMarkup(<BetaAccess><div>PRIVATE DRAFT TEST MARKER</div></BetaAccess>);
   expect(html).toContain('Ritmo private beta');expect(html).toContain('type="password"');
-  expect(html).toContain('Cloudflare');expect(html).not.toContain('PRIVATE DRAFT TEST MARKER');
+  expect(html).not.toContain('Cloudflare');expect(html).not.toContain('Ollama');expect(html).not.toContain('PRIVATE DRAFT TEST MARKER');
   expect(html).not.toContain('localStorage');
 });
 

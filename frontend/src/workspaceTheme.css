@@ -184,12 +184,6 @@
 .unifiedWorkspace .brandButton { font-size:27px; }
 .unifiedWorkspace .workspaceName { font-size:16px; }
 .unifiedWorkspace .workspaceName small { font-size:12px; }
-.unifiedWorkspace .privacyDisclosure { color:var(--muted); margin:0 0 12px; font-size:12px; }
-.privacyDisclosure summary { display:flex; align-items:center; gap:7px; width:fit-content; cursor:pointer; padding:6px 0; }
-.privacyDisclosure summary::after { content:'+'; margin-left:5px; color:var(--teal); }
-.privacyDisclosure[open] summary::after { content:'−'; }
-.privacyDisclosure summary .icon { width:16px; height:16px; color:var(--teal); }
-.privacyDisclosure>p { max-width:100%; padding:12px 16px; border:1px solid var(--border); border-radius:10px; background:var(--editor); line-height:1.6; margin:4px 0 10px; }
 .unifiedWorkspace .launchNotice { display:flex; align-items:center; gap:10px; margin:0 0 14px; padding:10px 14px; border:1px solid #a98c4c; border-radius:10px; background:#8b722519; color:#f1e4be; font-size:13px; line-height:1.5; }
 .launchNotice>.icon { color:#ead185; width:18px; height:18px; }
 .unifiedWorkspace .stageProgress { gap:32px; margin:0 0 12px; }
@@ -247,6 +241,7 @@
 .unifiedWorkspace .discoverNotes { flex:0 1 auto; margin:0; font-size:12px; }
 .discoverNotes[open] { flex-basis:100%; }
 .unifiedWorkspace .workspaceFooter { margin-top:18px; padding:15px 0 19px; border-top:1px solid #3b6069; font-size:11px; color:#b7cfd5; }
+.unifiedWorkspace .workspaceFooter .footerPrivacy { flex-basis:100%; margin:0; color:inherit; font-size:12px; line-height:1.6; }
 /* Editor and learning surfaces share the palette, while source and output remain distinct. */
 .unifiedWorkspace .panel { background:linear-gradient(130deg,#17434a35,transparent 70%),#0b2b37; border-color:#3d606a; border-radius:16px; box-shadow:0 6px 20px #00151e24; }
 .unifiedWorkspace .workspaceIntro { margin:12px 0 7px; padding:14px 0 16px; }
