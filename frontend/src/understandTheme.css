@@ -8,16 +8,13 @@
 .unifiedWorkspace .readerScreen .readerInput { padding:22px; border:1px solid #54858c; background:linear-gradient(135deg,#19535766,transparent 65%),#0b2d38; }
 .readerScreen .readerInputHeading { display:flex; gap:16px; align-items:flex-start; margin-bottom:20px; }
 .unifiedWorkspace .readerScreen .readerInputHeading label { font-size:18px; font-weight:700; line-height:1.4; }
-.unifiedWorkspace .readerScreen .readerInputHeading .fieldHint { margin:7px 0 0; font-size:12px; }
+
 .readerScreen .readerPanelIcon { display:grid; place-items:center; flex:0 0 44px; width:44px; height:44px; border:1px solid #6da5aa; border-radius:11px; background:#0c3a4366; color:var(--teal); }
 .readerScreen .readerPanelIcon svg { width:27px; height:27px; }
 .unifiedWorkspace .readerScreen .readerInput textarea { width:100%; height:330px; min-height:250px; margin:0; padding:18px; font-size:14px; line-height:1.75; border-color:#7199a0; background:#072630; }
-.unifiedWorkspace .readerScreen .readerInputActions { display:flex; flex-wrap:nowrap; gap:12px; margin:14px 0 16px; font-size:12px; }
+.unifiedWorkspace .readerScreen .readerInputActions { display:flex; flex-wrap:nowrap; gap:12px; margin:14px 0 0; font-size:12px; }
 .readerScreen .readerInputActions>span { white-space:nowrap; }
 .unifiedWorkspace .readerScreen .readerInputActions button { font-size:13px; padding:12px 15px; min-height:44px; }
-.readerScreen .readerProcessing { display:flex; align-items:flex-start; gap:10px; }
-.readerScreen .readerProcessing>.icon { color:var(--teal); width:18px; height:18px; flex:0 0 18px; margin-top:2px; }
-.unifiedWorkspace .readerScreen .readerProcessing p { margin:0; font-size:11px; line-height:1.65; }
 .unifiedWorkspace .readerScreen .readerResults { display:flex; flex-direction:column; gap:12px; padding:0; background:none; border:0; border-radius:0; box-shadow:none; min-width:0; }
 .readerScreen .readerResults>div[role='status']:empty { display:none; }
 .unifiedWorkspace .readerScreen .readerResults>div[role='status'] p { margin:0; padding:12px 15px; border:1px solid var(--border); border-radius:10px; background:var(--editor); }

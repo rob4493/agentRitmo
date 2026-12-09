@@ -3,9 +3,9 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {it,expect} from 'vitest';
 import {UnderstandScreen} from './understandScreen';
 import {initialReader,receiveAnalysis,editReceived} from '../services/readerState';
-it('disables empty input and explains privacy',()=>{
+it('disables empty input without repeating footer privacy',()=>{
  const html=renderToStaticMarkup(<UnderstandScreen receivedEmail="" disabled={false} analyzing={false} reader={initialReader} onChange={()=>{}} onAnalyze={()=>{}}/>);
- expect(html).toContain('disabled=""');expect(html).toContain('Avoid including passwords');expect(html).toContain('Paste the email you received');
+ expect(html).toContain('disabled=""');expect(html).not.toContain('Avoid including passwords');expect(html).not.toContain('aria-describedby="readerPrivacy"');expect(html).toContain('Paste the email you received');
 });
 it('hides stale findings and shows current errors',()=>{
  const stale=editReceived(receiveAnalysis({primaryStyle:'Driver',uncertainty:'tentative',observations:[{style:'Driver',characteristic:'actions',excerpt:'STALE EVIDENCE'}],explanation:'Old explanation',limitations:[]}));
